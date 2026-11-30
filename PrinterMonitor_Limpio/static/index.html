@@ -1,0 +1,1367 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Printer Monitor | Dashboard</title>
+
+<style>
+:root{
+ --azul-900:#102a43;--azul-800:#173f5f;--azul-700:#1d5b8f;
+ --fondo:#f3f6fa;--blanco:#fff;--texto:#243447;--gris:#64748b;
+ --borde:#e2e8f0;--verde:#168653;--rojo:#d14343;--naranja:#c27a12;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--fondo);color:var(--texto)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--azul-900);color:white;padding:25px 16px;flex-shrink:0}
+.brand{padding:0 12px 28px;border-bottom:1px solid rgba(255,255,255,.15)}
+.brand h2{margin:0;font-size:25px;font-weight:800}
+.brand p{margin:7px 0 0;font-size:14px;color:#b9cde0}
+.menu{margin-top:25px}
+.menu a{display:block;color:#d6e3ef;text-decoration:none;padding:13px 14px;border-radius:7px;margin-bottom:6px;font-size:17px}
+.menu a:hover,.menu a.active{background:var(--azul-700);color:white}
+.menu a.active{font-weight:600}
+.sidebar-footer{margin:35px 12px 0;color:#a9bfd2;font-size:13px;line-height:1.6}
+.main{flex:1;min-width:0;padding:28px 32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.topbar h1{margin:0;font-size:34px;font-weight:800;color:var(--azul-900)}
+.subtitle{margin-top:6px;color:var(--gris);font-size:16px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.last-update{color:var(--gris);font-size:14px}
+button{border:0;border-radius:7px;padding:11px 17px;background:var(--azul-700);color:white;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{background:var(--azul-800)}
+button:disabled{opacity:.6;cursor:wait}
+.panel,.stat-card{background:white;border:1px solid var(--borde);border-radius:10px;box-shadow:0 2px 7px rgba(15,40,70,.035)}
+.panel{margin-bottom:23px;overflow:hidden}
+.panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 21px;border-bottom:1px solid var(--borde);flex-wrap:wrap}
+.panel-header h2{margin:0;font-size:22px;font-weight:800;color:var(--azul-900)}
+.panel-header p{margin:5px 0 0;font-size:14px;color:var(--gris)}
+.stat-label{color:var(--gris);font-size:14px;font-weight:700;letter-spacing:.4px}
+.stat-value{margin-top:8px;font-size:42px;font-weight:800;color:var(--azul-900)}
+.stat-detail{margin-top:5px;color:var(--gris);font-size:13px}
+.tabs{display:flex;gap:8px;padding:15px 20px 0;border-bottom:1px solid var(--borde);flex-wrap:wrap}
+.tab{background:transparent;color:var(--gris);border-radius:7px 7px 0 0;border-bottom:3px solid transparent;padding:12px 22px}
+.tab.active{color:var(--azul-700);background:#f0f6fc;border-bottom-color:var(--azul-700)}
+.tab:disabled{opacity:.45;cursor:not-allowed;background:transparent}
+.clasificacion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px 20px 22px}
+.clasificacion-card{padding:22px;border:1px solid var(--borde);border-radius:9px;background:white;border-top:4px solid var(--azul-700)}
+.clasificacion-card.color{border-top-color:#2685d8}
+.clasificacion-card.bn{border-top-color:#475569}
+.clasificacion-card.pending{border-top-color:var(--naranja)}
+.clasificacion-card .stat-value{font-size:38px}
+.resumen-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:23px;align-items:stretch}
+.resumen-card{background:white;border:1px solid var(--borde);border-radius:10px;padding:18px;border-top:4px solid var(--azul-700);min-width:0;min-height:150px;display:flex;flex-direction:column;box-shadow:0 2px 7px rgba(15,40,70,.035)}
+.resumen-card.online{border-top-color:var(--verde)}
+.resumen-card.offline{border-top-color:var(--rojo)}
+.resumen-card.bn{border-top-color:#475569}
+.resumen-card.color{border-top-color:#2685d8}
+.resumen-card.eventos{border-top-color:var(--naranja)}
+.resumen-card .stat-value{font-size:32px;line-height:1.15;margin-top:10px;overflow-wrap:anywhere}
+.resumen-card .stat-label{font-size:12px;line-height:1.4;min-height:2.8em}
+.resumen-card .stat-detail{line-height:1.5}
+.resumen-sede{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:white;border:1px solid var(--borde);border-radius:10px;padding:14px 18px;margin:15px 20px 0}
+.resumen-sede label{font-weight:700;color:var(--azul-900)}
+.resumen-sede select{padding:10px 13px;border:1px solid var(--borde);border-radius:7px;font-size:14px;min-width:220px;background:white}
+.resumen-nota{color:var(--gris);font-size:12px;line-height:1.5;margin-top:7px}
+.error-box{display:none;background:#fff1f1;color:#a52828;border:1px solid #f4caca;border-radius:8px;padding:12px 15px;font-size:14px;margin-bottom:20px}
+.filters{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#fff;border:1px solid var(--borde);border-radius:10px;padding:14px 18px;margin-bottom:20px;box-shadow:0 4px 12px rgba(15,40,70,.08)}
+.filters input,.filters select{padding:11px 13px;border:1.5px solid var(--borde);border-radius:8px;font-size:15px;background:#fff;color:var(--texto)}
+.filters input{flex:1 1 260px;min-width:200px}
+.btn-sec{background:#e3eaf3;color:#243649}
+.btn-sec:hover{background:#d3deeb}
+.conteo{margin-left:auto;color:var(--azul-800);font-weight:700;font-size:14px}
+.muted{color:var(--gris);font-size:13px;margin-top:4px}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.status.online{color:#137347;background:#e4f6ed}
+.status.offline{color:#b42323;background:#fdeaea}
+.status.pending{color:#99600b;background:#fff3d9}
+.status.unsupported{color:#6746a3;background:#f0eafd}
+.empty{padding:25px 20px;text-align:center;color:var(--gris);font-size:15px}
+
+/* TABLA UNIFICADA */
+.inventory-table-wrap{width:100%;overflow:auto;max-height:72vh}
+.inventory-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.inventory-table th,.inventory-table td{padding:12px 11px;border-right:1px solid #e8edf3;border-bottom:1px solid #e8edf3;text-align:center;vertical-align:middle;white-space:nowrap}
+.inventory-table thead{position:sticky;top:0;z-index:3}
+.inventory-table thead tr:first-child th{background:#173f5f;color:white;font-size:12px;font-weight:800;letter-spacing:.45px;text-transform:uppercase;padding:13px 10px}
+.inventory-table thead tr:nth-child(2) th{background:#eaf1f8;color:#173f5f;font-size:12px;font-weight:800}
+.inventory-table th.group-description{background:#173f5f}
+.inventory-table th.group-counters{background:#36566f}
+.inventory-table th.group-toner{background:#7056a8}
+.inventory-table th.group-supplies{background:#28775c}
+.inventory-table tbody tr{background:#fff}
+.inventory-table tbody tr:nth-child(even){background:#f8fafc}
+.inventory-table tbody tr:hover{background:#eef5fc}
+.inventory-table td.description{text-align:left;white-space:normal;min-width:145px;max-width:210px}
+.inventory-table td.description.name{min-width:190px;font-weight:800;color:var(--azul-900)}
+.inventory-table td.description.model{min-width:160px}
+.inventory-table td.ip-cell{font-family:Consolas,monospace;color:#526477}
+.inventory-table td.counter-cell{font-weight:750;color:var(--azul-900);font-size:14px}
+.inventory-table td.total-cell{background:#f0f6fc;color:var(--azul-700);font-weight:850}
+.inventory-table td.supply-cell{min-width:125px;max-width:160px;white-space:normal}
+.inventory-table .supply-value{font-size:13px;font-weight:800;color:var(--azul-900);white-space:nowrap}
+.inventory-table .supply-level{font-size:11px;color:var(--gris);margin-top:4px}
+.inventory-table .mini-progress{height:6px;width:100%;background:#e9eef4;border-radius:10px;overflow:hidden;margin-top:6px}
+.inventory-table .mini-progress span{display:block;height:100%;border-radius:10px}
+.inventory-table .progress-good{background:#168653}
+.inventory-table .progress-medium{background:#c27a12}
+.inventory-table .progress-low{background:#d14343}
+.inventory-table .progress-occupancy{background:#7056a8}
+.inventory-table .empty-cell{color:#94a3b8;font-weight:500}
+.inventory-table .name-link{border:0;background:none;color:var(--azul-700);padding:0;font-size:13px;font-weight:800;text-align:left;white-space:normal}
+.inventory-table .name-link:hover{text-decoration:underline;background:none}
+.inventory-table .extra-supply{font-size:11px;color:var(--gris);margin-top:4px}
+.inventory-note{padding:11px 18px;border-top:1px solid var(--borde);color:var(--gris);font-size:12px;background:#fafbfd}
+
+/* ALERTAS */
+.alert-list{padding:16px 20px;display:grid;gap:10px}
+.alert-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:8px;border-left:6px solid;font-size:15px;cursor:pointer}
+.alert-item.crit{background:#fdeaea;border-color:var(--rojo);color:#8f1f18}
+.alert-item.warn{background:#fff3d9;border-color:var(--naranja);color:#7a4d06}
+.alert-item.ok{background:#e4f6ed;border-color:var(--verde);color:#0f5f39;cursor:default}
+.alert-item:not(.ok):hover{filter:brightness(.97)}
+.alert-action{font-size:13px;font-weight:800;white-space:nowrap}
+.flash{animation:flash 1.8s}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px #1d5b8f88}100%{box-shadow:0 0 0 0 transparent}}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(9,25,42,.68);padding:22px;align-items:center;justify-content:center}
+.modal-overlay.abierto{display:flex}
+.modal-contenido{background:#fff;width:min(100%,980px);max-height:calc(100vh - 44px);overflow-y:auto;border-radius:13px;box-shadow:0 18px 60px rgba(0,0,0,.28)}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:22px 25px;background:var(--azul-900);color:#fff;position:sticky;top:0;z-index:2}
+.modal-header h2{margin:0;font-size:23px}
+.modal-header p{margin:6px 0 0;color:#c4d5e5;font-size:14px}
+.modal-cerrar{background:rgba(255,255,255,.15);color:#fff;font-size:24px;padding:3px 12px;line-height:1.4;border-radius:7px}
+.modal-cerrar:hover{background:rgba(255,255,255,.25)}
+.modal-cuerpo{padding:23px 25px}
+.modal-seccion{margin-bottom:23px}
+.modal-seccion:last-child{margin-bottom:0}
+.modal-seccion h3{margin:0 0 13px;color:var(--azul-900);font-size:17px;padding-bottom:9px;border-bottom:1px solid var(--borde)}
+.ficha-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ficha-dato{padding:12px;background:#f6f8fb;border:1px solid #e8edf3;border-radius:8px;min-width:0}
+.ficha-etiqueta{color:var(--gris);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.35px}
+.ficha-valor{color:var(--azul-900);font-size:14px;font-weight:650;margin-top:6px;overflow-wrap:anywhere}
+.modal-toner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.toner-card{border:1px solid var(--borde);border-radius:9px;padding:14px;background:#fff}
+.toner-card-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.toner-nombre{font-weight:700;color:var(--azul-900)}
+.toner-porcentaje{font-weight:800;color:var(--azul-900)}
+.toner-card .progress{margin-top:10px}
+.modal-suministros{border:1px solid var(--borde);border-radius:9px;padding:0 14px}
+.supply-item{padding:12px 0;border-bottom:1px solid #edf1f5}
+.supply-item:last-child{border-bottom:0}
+.supply-item-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.supply-name{color:var(--azul-900);font-size:14px;font-weight:600}
+.supply-percent{font-size:14px;font-weight:700;color:var(--azul-900)}
+.progress{width:100%;height:9px;background:#e9eef4;border-radius:20px;overflow:hidden}
+.progress-bar{height:100%;border-radius:20px}
+.progress-good{background:#168653}
+.progress-medium{background:#c27a12}
+.progress-low{background:#d14343}
+.progress-occupancy{background:#7056a8}
+.supply-meta{color:var(--gris);font-size:12px;margin-top:6px;line-height:1.5}
+.modal-aviso{background:#f3f6fa;border-radius:8px;padding:13px;color:var(--gris);font-size:13px;line-height:1.6}
+.modal-footer{display:flex;justify-content:flex-end;padding:15px 25px;border-top:1px solid var(--borde);background:#fafbfd}
+
+
+/* GRÁFICOS DE CONTADORES: VISTA DEMOSTRATIVA */
+.charts-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:18px;
+ margin-bottom:23px;
+}
+.chart-panel{min-width:0}
+.chart-body{padding:20px 22px 22px}
+.chart-legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.chart-legend-item{display:flex;align-items:center;gap:7px;color:var(--gris);font-size:13px;font-weight:650}
+.chart-legend-color{width:11px;height:11px;border-radius:3px;display:inline-block}
+.chart-legend-color.bn{background:#64748b}
+.chart-legend-color.color{background:#0d9488}
+.bar-chart{
+ display:grid;
+ grid-template-columns:repeat(12,minmax(0,1fr));
+ gap:clamp(4px,1vw,12px);
+ align-items:end;
+ height:220px;
+ padding:12px 4px 0;
+ border-bottom:1px solid var(--borde);
+ background:repeating-linear-gradient(to bottom,transparent 0,transparent 54px,#edf1f5 55px,#edf1f5 56px);
+}
+.bar-chart.weekly{grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(7px,1.6vw,18px)}
+.chart-column{height:100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.chart-bars{height:calc(100% - 23px);width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.chart-bar{width:min(42%,25px);min-width:5px;border-radius:4px 4px 0 0;display:block}
+.chart-bar.bn{background:#64748b}
+.chart-bar.color{background:#0d9488}
+.chart-label{height:23px;padding-top:7px;color:var(--gris);font-size:11px;text-align:center;white-space:nowrap}
+.chart-note{margin-top:13px;color:var(--gris);font-size:12px;line-height:1.5}
+@media(max-width:900px){
+ .charts-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .chart-body{padding:16px 12px}
+ .bar-chart{height:185px;gap:3px}
+ .bar-chart.weekly{gap:5px}
+ .chart-label{font-size:10px}
+ .chart-bars{gap:2px}
+}
+
+@media(max-width:1450px){.resumen-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.clasificacion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.sidebar{width:190px}.main{padding:22px 18px}.ficha-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .layout{display:block}.sidebar{width:100%;padding:15px}.brand{padding-bottom:13px}
+ .menu{display:flex;overflow-x:auto;margin-top:12px;gap:5px}
+ .menu a{white-space:nowrap;margin:0;padding:10px}
+ .sidebar-footer{display:none}.main{padding:18px 12px}.topbar h1{font-size:25px}
+ .clasificacion-grid{grid-template-columns:1fr}
+ .resumen-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .resumen-card{padding:14px;min-height:140px}
+ .resumen-card .stat-value{font-size:29px}
+ .stat-value{font-size:34px}
+ .modal-overlay{padding:8px}.modal-contenido{max-height:calc(100vh - 16px);border-radius:9px}
+ .modal-header{padding:17px}.modal-cuerpo{padding:17px}
+ .ficha-grid,.modal-toner-grid{grid-template-columns:1fr}
+ .modal-footer{padding:12px 17px}
+ .alert-item{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand">
+  <h2>Printer Monitor</h2>
+  <p>Monitoreo centralizado de impresoras</p>
+ </div>
+ <nav class="menu">
+  <a href="/" class="active">▦ Dashboard</a>
+  <a href="/impresoras">▤ Impresoras</a>
+ </nav>
+ <div class="sidebar-footer">Sistema de monitoreo institucional<br>Versión 1.0.0</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div>
+  <h1>Dashboard</h1>
+  <div class="subtitle">Estado de comunicación, contadores y suministros SNMP</div>
+ </div>
+ <div class="actions">
+  <span class="last-update" id="ultimaActualizacion">Esperando primera consulta...</span>
+  <span class="last-update" id="cuentaRegresiva"></span>
+  <label><input type="checkbox" id="chkAuto" checked> Auto</label>
+  <button id="btnActualizar" onclick="actualizarDashboard()">↻ Actualizar ahora</button>
+ </div>
+</header>
+
+<div class="error-box" id="errorGeneral"></div>
+
+<section class="resumen-grid">
+ <article class="resumen-card total">
+  <div class="stat-label">TOTAL DE IMPRESORAS REGISTRADAS</div>
+  <div class="stat-value" id="totalImpresoras">0</div>
+  <div class="stat-detail">Cantidad general de equipos registrados en el inventario</div>
+ </article>
+ <article class="resumen-card online">
+  <div class="stat-label">EQUIPOS CONECTADOS</div>
+  <div class="stat-value" id="totalOnline">0</div>
+  <div class="stat-detail">Responden correctamente a SNMP</div>
+ </article>
+ <article class="resumen-card offline">
+  <div class="stat-label">EQUIPOS NO CONECTADOS</div>
+  <div class="stat-value" id="totalOffline">0</div>
+  <div class="stat-detail">Sin respuesta SNMP</div>
+ </article>
+ <article class="resumen-card bn">
+  <div class="stat-label">PRODUCCIÓN B/N HOY</div>
+  <div class="stat-value" id="totalImpresionesBN">—</div>
+  <div class="resumen-nota" id="detalleImpresionesBN">Impresiones: — · Copias: —</div>
+ </article>
+ <article class="resumen-card color">
+  <div class="stat-label">PRODUCCIÓN COLOR HOY</div>
+  <div class="stat-value" id="totalImpresionesColor">—</div>
+  <div class="resumen-nota" id="detalleImpresionesColor">Impresiones: — · Copias: —</div>
+ </article>
+ <article class="resumen-card eventos">
+  <div class="stat-label">EVENTOS</div>
+  <div class="stat-value" id="totalEventos">0</div>
+  <div class="stat-detail">Alertas e incidencias detectadas</div>
+ </article>
+</section>
+
+<section class="panel">
+ <div class="panel-header">
+  <div>
+   <h2>Clasificación de impresoras</h2>
+   <p>Totales automáticos según la información SNMP de cada equipo</p>
+  </div>
+ </div>
+ <div class="resumen-sede">
+  <label for="selectorSede">Resumen por sede:</label>
+  <select id="selectorSede"><option value="">Todo</option></select>
+ </div>
+ <div class="tabs" id="tabsClasificacion">
+  <button class="tab active" type="button" data-tipo="todo">Todo</button>
+  <button class="tab" type="button" id="tabSedeSeleccionada" data-tipo="sede" disabled>Sede</button>
+ </div>
+ <div class="clasificacion-grid">
+  <article class="clasificacion-card bn">
+   <div class="stat-label">TOTAL BLANCO Y NEGRO</div>
+   <div class="stat-value" id="totalBN">0</div>
+   <div class="stat-detail">Impresoras monocromáticas identificadas</div>
+  </article>
+  <article class="clasificacion-card color">
+   <div class="stat-label">TOTAL A COLOR</div>
+   <div class="stat-value" id="totalColor">0</div>
+   <div class="stat-detail">Impresoras a color identificadas</div>
+  </article>
+  <article class="clasificacion-card pending">
+   <div class="stat-label">NO DETERMINADAS</div>
+   <div class="stat-value" id="totalNoDeterminado">0</div>
+   <div class="stat-detail">Equipos sin evidencia suficiente para clasificar</div>
+  </article>
+ </div>
+</section>
+
+<!-- GRÁFICOS DEMOSTRATIVOS: VALORES FICTICIOS, SIN CONEXIÓN A DATOS REALES -->
+<section class="charts-grid" aria-label="Gráficos de contadores">
+ <article class="panel chart-panel">
+  <div class="panel-header">
+   <div>
+    <h2>Contadores mensuales</h2>
+    <p>Comparación de volumen B/N y color por mes</p>
+   </div>
+  </div>
+  <div class="chart-body">
+   <div class="chart-legend">
+    <span class="chart-legend-item"><i class="chart-legend-color bn"></i> B/N</span>
+    <span class="chart-legend-item"><i class="chart-legend-color color"></i> Color</span>
+   </div>
+   <div class="bar-chart" role="img" aria-label="Gráfico demostrativo de contadores mensuales de enero a diciembre">
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:48%"></span><span class="chart-bar color" style="height:28%"></span></div><span class="chart-label">Ene</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:55%"></span><span class="chart-bar color" style="height:34%"></span></div><span class="chart-label">Feb</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:44%"></span><span class="chart-bar color" style="height:31%"></span></div><span class="chart-label">Mar</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:63%"></span><span class="chart-bar color" style="height:39%"></span></div><span class="chart-label">Abr</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:58%"></span><span class="chart-bar color" style="height:43%"></span></div><span class="chart-label">May</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:70%"></span><span class="chart-bar color" style="height:46%"></span></div><span class="chart-label">Jun</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:66%"></span><span class="chart-bar color" style="height:41%"></span></div><span class="chart-label">Jul</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:76%"></span><span class="chart-bar color" style="height:52%"></span></div><span class="chart-label">Ago</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:68%"></span><span class="chart-bar color" style="height:48%"></span></div><span class="chart-label">Sep</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:83%"></span><span class="chart-bar color" style="height:59%"></span></div><span class="chart-label">Oct</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:73%"></span><span class="chart-bar color" style="height:54%"></span></div><span class="chart-label">Nov</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:90%"></span><span class="chart-bar color" style="height:65%"></span></div><span class="chart-label">Dic</span></div>
+   </div>
+   <div class="chart-note">Vista ilustrativa con valores ficticios. No representa todavía el consumo real de las impresoras.</div>
+  </div>
+ </article>
+
+ <article class="panel chart-panel">
+  <div class="panel-header">
+   <div>
+    <h2>Contadores semanales</h2>
+    <p>Comparación de volumen B/N y color por día</p>
+   </div>
+  </div>
+  <div class="chart-body">
+   <div class="chart-legend">
+    <span class="chart-legend-item"><i class="chart-legend-color bn"></i> B/N</span>
+    <span class="chart-legend-item"><i class="chart-legend-color color"></i> Color</span>
+   </div>
+   <div class="bar-chart weekly" role="img" aria-label="Gráfico demostrativo de contadores semanales de lunes a domingo">
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:75%"></span><span class="chart-bar color" style="height:46%"></span></div><span class="chart-label">Lun</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:83%"></span><span class="chart-bar color" style="height:52%"></span></div><span class="chart-label">Mar</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:68%"></span><span class="chart-bar color" style="height:43%"></span></div><span class="chart-label">Mié</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:92%"></span><span class="chart-bar color" style="height:61%"></span></div><span class="chart-label">Jue</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:87%"></span><span class="chart-bar color" style="height:57%"></span></div><span class="chart-label">Vie</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:35%"></span><span class="chart-bar color" style="height:20%"></span></div><span class="chart-label">Sáb</span></div>
+    <div class="chart-column"><div class="chart-bars"><span class="chart-bar bn" style="height:18%"></span><span class="chart-bar color" style="height:10%"></span></div><span class="chart-label">Dom</span></div>
+   </div>
+   <div class="chart-note">Vista ilustrativa con valores ficticios. No representa todavía el consumo real de las impresoras.</div>
+  </div>
+ </article>
+</section>
+
+<section class="panel" id="panelAlertas">
+ <div class="panel-header">
+  <div>
+   <h2>Alertas activas</h2>
+   <p>Equipos sin respuesta, suministros bajo 15 % y recipientes sobre 85 %</p>
+  </div>
+  <span class="status pending" id="estadoAlertas">CONSULTANDO</span>
+ </div>
+ <div class="alert-list" id="listaAlertas"></div>
+</section>
+
+<section class="filters" aria-label="Filtros del dashboard">
+ <input type="search" id="fBuscar" placeholder="Buscar por nombre, IP, serie, MAC, modelo o sede...">
+ <select id="fSede" aria-label="Sede"><option value="">Todas las sedes</option></select>
+ <select id="fMarca" aria-label="Marca"><option value="">Todas las marcas</option></select>
+ <select id="fEstado" aria-label="Estado">
+  <option value="">Todos los estados</option>
+  <option>ONLINE</option>
+  <option>OFFLINE</option>
+  <option>NO COMPATIBLE</option>
+ </select>
+ <button type="button" class="btn-sec" id="btnLimpiar">Limpiar</button>
+ <button type="button" class="btn-sec" id="btnCSV">Exportar CSV</button>
+ <span class="conteo" id="conteoFiltro"></span>
+</section>
+
+<!-- TABLA ÚNICA: DESCRIPCIÓN + CONTADORES + TÓNER + SUMINISTROS -->
+<section class="panel" id="panelInventarioImpresoras">
+ <div class="panel-header">
+  <div>
+   <h2>Inventario de impresoras</h2>
+   <p>Descripción, contadores y suministros reportados directamente por SNMP</p>
+  </div>
+  <span class="status pending" id="estadoSuministros">CONSULTANDO</span>
+ </div>
+ <div class="inventory-table-wrap" id="contenedorInventario">
+  <div class="empty">Esperando información...</div>
+ </div>
+ <div class="inventory-note">
+  Los contadores se muestran según los registros entregados por la API, sin clasificación ni cálculos en el navegador. Las columnas de contadores y suministros adicionales se generan según los datos recibidos de los equipos visibles.
+ </div>
+</section>
+
+</main>
+</div>
+
+<div class="modal-overlay" id="modalEquipo" aria-hidden="true">
+ <section class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <header class="modal-header">
+   <div>
+    <h2 id="modalTitulo">Ficha del equipo</h2>
+    <p id="modalSubtitulo">Información detallada de la impresora</p>
+   </div>
+   <button type="button" class="modal-cerrar" id="btnCerrarModal" aria-label="Cerrar">×</button>
+  </header>
+  <div class="modal-cuerpo" id="modalCuerpo"></div>
+  <footer class="modal-footer">
+   <button type="button" class="btn-sec" id="btnCerrarModalFooter">Cerrar ficha</button>
+  </footer>
+ </section>
+</div>
+
+<script>
+"use strict";
+
+const INTERVALO_ACTUALIZACION=5*60*1000;
+let actualizando=false,ultimosResultados=[],ultimaFecha="";
+let resumenImpresionesHoy=null;
+let proximaActualizacion=Date.now()+INTERVALO_ACTUALIZACION;
+let autoActualizar=true;
+let pestañaClasificacion="todo";
+
+const $=id=>document.getElementById(id);
+
+function escapar(valor){
+ return String(valor??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
+}
+
+function formatoNumero(valor){
+ if(valor===null||valor===undefined||valor==="")return "—";
+ const n=Number(valor);
+ return Number.isFinite(n)?n.toLocaleString("es-PE"):escapar(valor);
+}
+
+function valorFicha(valor){
+ if(valor===null||valor===undefined||String(valor).trim()==="")return "Sin información";
+ return escapar(valor);
+}
+
+function clasificarResultado(r){
+ if(!r||!r.exito){
+  const error=String(r?.error||"").toLowerCase();
+  return error.includes("todavía no compatible")?"NO COMPATIBLE":"OFFLINE";
+ }
+ return "ONLINE";
+}
+
+function estadoVisual(estado){
+ const m={
+  ONLINE:["online","ONLINE"],
+  OFFLINE:["offline","OFFLINE"],
+  "NO COMPATIBLE":["unsupported","NO COMPATIBLE"],
+  PENDIENTE:["pending","PENDIENTE"]
+ };
+ const e=m[estado]||m.PENDIENTE;
+ return `<span class="status ${e[0]}">${e[1]}</span>`;
+}
+
+/* NORMALIZACIÓN Y CLASIFICACIÓN SNMP */
+
+function normalizarTexto(valor){
+ return String(valor??"")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase()
+  .replace(/[_-]+/g," ")
+  .replace(/\s+/g," ")
+  .trim();
+}
+
+function textoCompletoObjeto(objeto){
+ const textos=[];
+ function recorrer(valor,profundidad=0){
+  if(valor===null||valor===undefined||profundidad>5)return;
+  if(typeof valor==="string"||typeof valor==="number"||typeof valor==="boolean"){
+   textos.push(String(valor));return;
+  }
+  if(Array.isArray(valor)){valor.forEach(v=>recorrer(v,profundidad+1));return;}
+  if(typeof valor==="object"){
+   for(const [clave,dato] of Object.entries(valor)){
+    textos.push(clave);recorrer(dato,profundidad+1);
+   }
+  }
+ }
+ recorrer(objeto);
+ return normalizarTexto(textos.join(" "));
+}
+
+function clasificarRegistroSuministro(s){
+ const texto=textoCompletoObjeto(s);
+ const tipo=normalizarTexto(s?.tipo_consumible||"");
+
+ const esResidual=
+  /residual|waste toner|toner waste|recipiente de toner usado|deposito de toner usado|contenedor de toner usado/.test(texto)||
+  tipo.includes("toner residual");
+
+ const esAuxiliar=
+  esResidual||
+  /maintenance kit|maintenance|fusor|fuser|unidad fotoconductora|imaging unit|drum unit|tambor|transfer belt|transfer unit|correa de transferencia|rodillo|roller|kit de mantenimiento|adf kit|alimentador/.test(texto)||
+  tipo.includes("fusor")||
+  tipo.includes("unidad fotoconductora")||
+  tipo==="otro";
+
+ const esToner=
+  tipo==="toner"||
+  /\btoner\b/.test(texto)||
+  /\bcartridge\b/.test(texto)||
+  /\bcartucho\b/.test(texto);
+
+ if(esResidual)return "AUXILIAR";
+ if(esToner&&!esAuxiliar)return "TONER";
+ if(esAuxiliar)return "AUXILIAR";
+ return "NO IDENTIFICADO";
+}
+
+function clasificarTipoImpresora(resultado){
+ const suministros=resultado?.suministros;
+ if(!suministros?.exito||!Array.isArray(suministros.suministros))return "NO DETERMINADO";
+ const registros=suministros.suministros;
+ if(!registros.length)return "NO DETERMINADO";
+
+ const toner=[];
+ let auxiliares=0,desconocidos=0;
+
+ for(const s of registros){
+  const tipo=clasificarRegistroSuministro(s);
+  if(tipo==="TONER")toner.push(s);
+  else if(tipo==="AUXILIAR")auxiliares++;
+  else desconocidos++;
+ }
+
+ if(!toner.length)return "NO DETERMINADO";
+ const textoTonerTotal=toner.map(textoCompletoObjeto).join(" ");
+ const tieneC=/\b(cyan|cian)\b/.test(textoTonerTotal);
+ const tieneM=/\bmagenta\b/.test(textoTonerTotal);
+ const tieneY=/\b(yellow|amarillo)\b/.test(textoTonerTotal);
+
+ if(tieneC&&tieneM&&tieneY)return "COLOR";
+ if(tieneC||tieneM||tieneY)return "NO DETERMINADO";
+
+ const tieneNegro=/\b(black|negro)\b/.test(textoTonerTotal);
+ if(tieneNegro&&toner.length===1)return "B/N";
+
+ if(toner.length===1&&desconocidos===0&&auxiliares===registros.length-1)return "B/N";
+ return "NO DETERMINADO";
+}
+
+async function consultarEndpoint(url){
+ try{
+  const r=await fetch(url,{cache:"no-store"});
+  if(!r.ok)throw new Error(`Error HTTP ${r.status}`);
+  return await r.json();
+ }catch(e){
+  return {exito:false,error:`No se pudo consultar: ${e.message}`};
+ }
+}
+
+async function consultarContadores(i){
+ const c=await consultarEndpoint(`/api/impresoras/${encodeURIComponent(i.id)}/contadores`);
+ return c.contadores||c;
+}
+
+async function consultarSuministros(i){
+ const c=await consultarEndpoint(`/api/impresoras/${encodeURIComponent(i.id)}/suministros`);
+ return c.suministros||c;
+}
+
+/* CONTADORES */
+
+/* CONTADORES: PRESENTACIÓN DE LOS DATOS RECIBIDOS DESDE LA API.
+   El navegador no consulta OID ni clasifica contadores por códigos.
+   Solo representa los registros que devuelve el backend. */
+function obtenerListaContadores(contadores){
+ const datos=contadores||{};
+ const detalle=Array.isArray(datos.detalle_contadores)?datos.detalle_contadores:[];
+
+ if(detalle.length){
+  return detalle.map((contador,posicion)=>{
+   const indice=detalle.length===1?"principal":(contador.indice??posicion+1);
+   return {
+    clave:String(indice),
+    etiqueta:detalle.length===1?"Contador general":`Contador ${indice}`,
+    valor:contador.contador,
+    unidad:contador.unidad||datos.unidad_contador_general||"unidades"
+   };
+  });
+ }
+
+ if(datos.contador_general!==undefined&&datos.contador_general!==null){
+  return [{
+   clave:String(datos.indice_contador||"principal"),
+   etiqueta:"Contador general",
+   valor:datos.contador_general,
+   unidad:datos.unidad_contador_general||"unidades"
+  }];
+ }
+
+ return [];
+}
+
+function obtenerColumnasContadores(equipos){
+ const mapa=new Map();
+ for(const equipo of equipos){
+  for(const contador of obtenerListaContadores(equipo.contadores)){
+   if(!mapa.has(contador.clave)){
+    mapa.set(contador.clave,{clave:contador.clave,etiqueta:contador.etiqueta});
+   }
+  }
+ }
+ return [...mapa.values()];
+}
+
+function buscarContadorPorClave(contadores,clave){
+ return obtenerListaContadores(contadores).find(contador=>contador.clave===clave)||null;
+}
+
+/* SUMINISTROS */
+
+function porcentajeValido(v){
+ if(v===null||v===undefined||v==="")return null;
+ const n=Number(v);
+ return Number.isFinite(n)?Math.max(0,Math.min(100,n)):null;
+}
+
+function clasePorcentaje(p,ocup=false){
+ if(ocup)return "progress-occupancy";
+ return p<=15?"progress-low":p<=35?"progress-medium":"progress-good";
+}
+
+function identificarColorToner(s){
+ const texto=textoCompletoObjeto(s);
+ if(/\b(cyan|cian)\b/.test(texto))return "Cyan";
+ if(/\bmagenta\b/.test(texto))return "Magenta";
+ if(/\b(yellow|amarillo)\b/.test(texto))return "Yellow";
+ if(/\b(black|negro)\b/.test(texto))return "Black";
+ return "";
+}
+
+function normalizarNombreSuministro(nombre){
+ return normalizarTexto(nombre).replace(/\s+/g," ").trim();
+}
+
+function obtenerSuministrosToner(suministros){
+ const resultado={Black:null,Cyan:null,Magenta:null,Yellow:null,otros:[]};
+ for(const s of suministros){
+  if(clasificarRegistroSuministro(s)!=="TONER")continue;
+  const color=identificarColorToner(s);
+  if(color&&resultado[color]===null)resultado[color]=s;
+  else resultado.otros.push(s);
+ }
+ return resultado;
+}
+
+function obtenerSuministrosAdicionales(suministros){
+ return suministros.filter(s=>clasificarRegistroSuministro(s)!=="TONER");
+}
+
+function crearCeldaSuministro(s){
+ if(!s)return '<td class="supply-cell empty-cell">—</td>';
+
+ const p=porcentajeValido(s.porcentaje);
+ const ocup=s.tipo_porcentaje==="ocupacion";
+ const nivel=s.nivel;
+ const capacidad=s.capacidad_maxima;
+ let html="";
+
+ if(p===null){
+  html=`<div class="supply-value">Sin dato</div>`;
+ }else{
+  const clase=clasePorcentaje(p,ocup);
+  html=`<div class="supply-value">${Math.round(p*10)/10}%</div>
+   <div class="mini-progress"><span class="${clase}" style="width:${p}%"></span></div>`;
+ }
+
+ const detalle=[];
+ if(nivel!==null&&nivel!==undefined&&nivel!=="")detalle.push(`Nivel: ${formatoNumero(nivel)}`);
+ if(capacidad!==null&&capacidad!==undefined&&capacidad!=="")detalle.push(`Cap.: ${formatoNumero(capacidad)}`);
+ if(ocup)detalle.push("Ocupación");
+
+ if(detalle.length)html+=`<div class="supply-level">${escapar(detalle.join(" · "))}</div>`;
+ return `<td class="supply-cell">${html}</td>`;
+}
+
+function construirColumnasSuministros(equipos){
+ const mapa=new Map();
+
+ for(const e of equipos){
+  const lista=Array.isArray(e.suministros?.suministros)?e.suministros.suministros:[];
+  for(const s of obtenerSuministrosAdicionales(lista)){
+   const nombre=String(s.nombre||s.descripcion||s.tipo_consumible||"Suministro sin nombre").trim();
+   const clave=normalizarNombreSuministro(nombre);
+   if(!clave)continue;
+   if(!mapa.has(clave))mapa.set(clave,{clave,nombre});
+  }
+ }
+
+ return [...mapa.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+}
+
+function buscarSuministroPorColumna(lista,columna){
+ return lista.find(s=>{
+  const nombre=String(s.nombre||s.descripcion||s.tipo_consumible||"Suministro sin nombre").trim();
+  return normalizarNombreSuministro(nombre)===columna.clave;
+ })||null;
+}
+
+/* FILTROS */
+
+function pasaFiltro(e){
+ const i=e.impresora||{};
+ const q=$("fBuscar").value.trim().toLowerCase();
+ const txt=[i.nombre,i.ip,i.marca,i.modelo,i.sede,i.ubicacion,i.numero_serie,i.mac,i.serie,i.serial_number].join(" ").toLowerCase();
+
+ return (!q||txt.includes(q))
+ &&(!$("fSede").value||i.sede===$("fSede").value)
+ &&(!$("fMarca").value||i.marca===$("fMarca").value)
+ &&(!$("fEstado").value||clasificarResultado(e.contadores)===$("fEstado").value);
+}
+
+function poblarFiltros(){
+ const sedeActual=$("fSede").value;
+ const marcaActual=$("fMarca").value;
+ const sedeClasificacion=$("selectorSede").value;
+
+ const marcas=[...new Set(ultimosResultados.map(e=>e.impresora.marca).filter(Boolean))].sort();
+ const sedes=[...new Set(ultimosResultados.map(e=>e.impresora.sede).filter(Boolean))].sort();
+
+ $("fSede").innerHTML='<option value="">Todas las sedes</option>'+sedes.map(v=>`<option value="${escapar(v)}">${escapar(v)}</option>`).join("");
+ $("fSede").value=sedes.includes(sedeActual)?sedeActual:"";
+
+ $("fMarca").innerHTML='<option value="">Todas las marcas</option>'+marcas.map(v=>`<option value="${escapar(v)}">${escapar(v)}</option>`).join("");
+ $("fMarca").value=marcas.includes(marcaActual)?marcaActual:"";
+
+ $("selectorSede").innerHTML='<option value="">Todo</option>'+sedes.map(v=>`<option value="${escapar(v)}">${escapar(v)}</option>`).join("");
+ $("selectorSede").value=sedes.includes(sedeClasificacion)?sedeClasificacion:"";
+
+ actualizarPestanasClasificacion();
+}
+
+function actualizarPestanasClasificacion(){
+ const sede=$("selectorSede").value;
+ const botonSede=$("tabSedeSeleccionada");
+ const botonTodo=document.querySelector('.tab[data-tipo="todo"]');
+
+ if(sede){
+  botonSede.textContent=`Sede ${sede}`;
+  botonSede.disabled=false;
+ }else{
+  botonSede.textContent="Sede";
+  botonSede.disabled=true;
+  pestañaClasificacion="todo";
+ }
+ botonTodo.classList.toggle("active",pestañaClasificacion==="todo");
+ botonSede.classList.toggle("active",pestañaClasificacion==="sede");
+}
+
+function seleccionarPestanaClasificacion(tipo){
+ if(tipo==="sede"&&!$("selectorSede").value)return;
+ pestañaClasificacion=tipo;
+ actualizarPestanasClasificacion();
+ actualizarClasificacion();
+}
+
+function actualizarClasificacion(){
+ const sedeSeleccionada=$("selectorSede").value;
+ let equipos=ultimosResultados;
+
+ if(pestañaClasificacion==="sede"&&sedeSeleccionada){
+  equipos=ultimosResultados.filter(e=>String(e.impresora.sede||"")===sedeSeleccionada);
+ }
+
+ let bn=0,color=0,noDeterminado=0;
+ for(const e of equipos){
+  const tipo=clasificarTipoImpresora(e);
+  if(tipo==="B/N")bn++;
+  else if(tipo==="COLOR")color++;
+  else noDeterminado++;
+ }
+
+ $("totalBN").textContent=bn.toLocaleString("es-PE");
+ $("totalColor").textContent=color.toLocaleString("es-PE");
+ $("totalNoDeterminado").textContent=noDeterminado.toLocaleString("es-PE");
+}
+
+/* CONSTRUCCIÓN DE FILAS DE LA TABLA */
+
+function crearFilaInventario(e,columnasContador,columnasSuministro){
+ const i=e.impresora||{};
+ const c=e.contadores||{};
+ const s=e.suministros||{};
+ const estado=clasificarResultado(c);
+ const lista=Array.isArray(s.suministros)?s.suministros:[];
+ const toners=obtenerSuministrosToner(lista);
+
+ const celdasContador=columnasContador.length
+  ?columnasContador.map(col=>{
+    const contador=buscarContadorPorClave(c,col.clave);
+    const valor=contador?formatoNumero(contador.valor):"—";
+    const unidad=contador?.unidad||"";
+    return `<td class="counter-cell" title="${escapar(unidad)}">${valor}</td>`;
+   }).join("")
+  :'<td class="counter-cell">—</td>';
+
+ const celdasToner=["Black","Cyan","Magenta","Yellow"]
+  .map(color=>crearCeldaSuministro(toners[color])).join("");
+
+ const celdasAdicionales=columnasSuministro.map(col=>{
+  const encontrado=s.exito?buscarSuministroPorColumna(obtenerSuministrosAdicionales(lista),col):null;
+  return crearCeldaSuministro(encontrado);
+ }).join("");
+
+ return `<tr>
+  <td class="description name">
+   <button class="name-link" type="button" data-ficha="${escapar(i.id)}">${escapar(i.nombre||"Sin nombre")}</button>
+   <div class="muted">${estadoVisual(estado)}</div>
+  </td>
+  <td class="description">${escapar(i.sede||"—")}</td>
+  <td class="description">${escapar(i.marca||"—")}</td>
+  <td class="description model">${escapar(i.modelo||"—")}</td>
+  <td class="ip-cell">${escapar(i.ip||"—")}</td>
+
+  ${celdasContador}
+  ${celdasToner}
+  ${celdasAdicionales}
+ </tr>`;
+}
+
+function renderizar(){
+ const visibles=ultimosResultados.filter(pasaFiltro);
+ const columnasContador=obtenerColumnasContadores(visibles);
+ const columnasSuministro=construirColumnasSuministros(visibles);
+
+ if(!visibles.length){
+  $("contenedorInventario").innerHTML='<div class="empty">Ningún equipo coincide con los filtros.</div>';
+ }else{
+  const columnasExtra=columnasSuministro.length;
+  const cantidadColumnasContador=Math.max(columnasContador.length,1);
+
+  const encabezadoContadores=columnasContador.length
+   ?columnasContador.map(c=>`<th>${escapar(c.etiqueta)}</th>`).join("")
+   :"<th>Contadores no reportados</th>";
+  const encabezadoExtra=columnasSuministro.map(c=>`<th>${escapar(c.nombre)}</th>`).join("");
+  const filas=visibles.map(e=>crearFilaInventario(e,columnasContador,columnasSuministro)).join("");
+
+  $("contenedorInventario").innerHTML=`
+   <table class="inventory-table">
+    <thead>
+     <tr>
+      <th class="group-description" colspan="5">DESCRIPCIÓN</th>
+      <th class="group-counters" colspan="${cantidadColumnasContador}">CONTADORES SNMP</th>
+      <th class="group-toner" colspan="4">TÓNER</th>
+      ${columnasExtra?`<th class="group-supplies" colspan="${columnasExtra}">SUMINISTROS</th>`:""}
+     </tr>
+     <tr>
+      <th>Nombre</th>
+      <th>Sede</th>
+      <th>Marca</th>
+      <th>Modelo</th>
+      <th>IP</th>
+      ${encabezadoContadores}
+      <th>Black</th>
+      <th>Cyan</th>
+      <th>Magenta</th>
+      <th>Yellow</th>
+      ${encabezadoExtra}
+     </tr>
+    </thead>
+    <tbody>${filas}</tbody>
+   </table>`;
+ }
+
+ $("conteoFiltro").textContent=`Mostrando ${visibles.length} de ${ultimosResultados.length}`;
+
+ actualizarClasificacion();
+ actualizarResumen();
+ renderizarAlertasPorSede();
+
+ const sOk=ultimosResultados.filter(e=>e.suministros?.exito).length;
+ const sFail=ultimosResultados.length-sOk;
+ $("estadoSuministros").textContent=sFail?`CONSULTA PARCIAL (${sOk}/${ultimosResultados.length})`:"CONSULTADOS";
+ $("estadoSuministros").className=`status ${sFail?"pending":"online"}`;
+}
+
+/* RESUMEN Y ALERTAS */
+
+async function cargarResumenImpresionesHoy(){
+ try{
+  const respuesta=await fetch("/api/impresoras/historial/impresiones-hoy",{cache:"no-store"});
+  if(!respuesta.ok)throw new Error(`HTTP ${respuesta.status}`);
+  const datos=await respuesta.json();
+  resumenImpresionesHoy=datos&&typeof datos==="object"?datos:null;
+ }catch(error){
+  resumenImpresionesHoy={exito:false,error:error.message};
+ }
+}
+
+function valorDiarioValido(valor){
+ if(valor===null||valor===undefined||valor==="")return null;
+ const numero=Number(valor);
+ return Number.isFinite(numero)&&numero>=0?numero:null;
+}
+
+function actualizarTarjetasImpresiones(){
+ const datos=resumenImpresionesHoy||{};
+ const bnImp=valorDiarioValido(
+  datos.impresiones_bn??datos.impresionesBN??
+  datos.impresiones_blanco_y_negro??datos.produccion_bn?.impresiones
+ );
+ const bnCop=valorDiarioValido(
+  datos.copias_bn??datos.copiasBN??
+  datos.copias_blanco_y_negro??datos.produccion_bn?.copias
+ );
+ const colorImp=valorDiarioValido(
+  datos.impresiones_color??datos.impresionesColor??
+  datos.impresiones_a_color??datos.produccion_color?.impresiones
+ );
+ const colorCop=valorDiarioValido(
+  datos.copias_color??datos.copiasColor??
+  datos.copias_a_color??datos.produccion_color?.copias
+ );
+
+ // El total solo se calcula cuando el histórico entrega ambos componentes.
+ // Nunca se reparte el contador general entre B/N y color ni se inventan ceros.
+ const totalBN=bnImp!==null&&bnCop!==null?bnImp+bnCop:null;
+ const totalColor=colorImp!==null&&colorCop!==null?colorImp+colorCop:null;
+
+ $("totalImpresionesBN").textContent=totalBN===null?"—":formatoNumero(totalBN);
+ $("totalImpresionesColor").textContent=totalColor===null?"—":formatoNumero(totalColor);
+
+ $("detalleImpresionesBN").textContent=
+  `Impresiones: ${bnImp===null?"—":formatoNumero(bnImp)} · Copias: ${bnCop===null?"—":formatoNumero(bnCop)}`;
+ $("detalleImpresionesColor").textContent=
+  `Impresiones: ${colorImp===null?"—":formatoNumero(colorImp)} · Copias: ${colorCop===null?"—":formatoNumero(colorCop)}`;
+
+ if(datos.exito===false){
+  $("detalleImpresionesBN").textContent="No se pudo consultar el historial diario.";
+  $("detalleImpresionesColor").textContent="No se pudo consultar el historial diario.";
+ }
+}
+function equiposDeSede(){
+ const sede=$("selectorSede").value;
+ return ultimosResultados.filter(e=>!sede||String(e.impresora.sede||"")===sede);
+}
+
+function actualizarResumen(){
+ const equipos=equiposDeSede();
+ let online=0,offline=0;
+
+ for(const e of equipos){
+  const estado=clasificarResultado(e.contadores);
+  if(estado==="ONLINE")online++;
+  else offline++;
+ }
+
+ $("totalOnline").textContent=online.toLocaleString("es-PE");
+ $("totalOffline").textContent=offline.toLocaleString("es-PE");
+ actualizarTarjetasImpresiones();
+
+ $("totalEventos").textContent=calcularAlertas(equipos).length.toLocaleString("es-PE");
+}
+
+function calcularAlertas(equipos=ultimosResultados){
+ const lista=[];
+
+ for(const e of equipos){
+  const i=e.impresora,s=e.suministros;
+
+  if(clasificarResultado(e.contadores)==="OFFLINE"){
+   lista.push({sev:"crit",id:i.id,nombre:i.nombre,texto:"Sin respuesta SNMP"});
+  }
+
+  if(!s||!s.exito||!Array.isArray(s.suministros))continue;
+
+  for(const x of s.suministros){
+   const p=porcentajeValido(x.porcentaje);
+   if(p===null)continue;
+   const r=Math.round(p);
+
+   if(x.tipo_porcentaje==="ocupacion"){
+    if(p>=85)lista.push({sev:p>=95?"crit":"warn",id:i.id,nombre:i.nombre,texto:`${x.nombre}: ${r} % de ocupación`});
+   }else if(p<=15){
+    lista.push({sev:p<=5?"crit":"warn",id:i.id,nombre:i.nombre,texto:`${x.nombre}: ${r} % restante`});
+   }
+  }
+ }
+ return lista.sort((a,b)=>(a.sev==="crit"?0:1)-(b.sev==="crit"?0:1));
+}
+
+function renderizarAlertasPorSede(){
+ const alertas=calcularAlertas(equiposDeSede());
+
+ $("listaAlertas").innerHTML=alertas.length
+ ?alertas.map(a=>`<div class="alert-item ${a.sev}" data-id="${escapar(a.id)}" role="button" tabindex="0"><span><strong>${escapar(a.nombre)}</strong> · ${escapar(a.texto)}</span><span class="alert-action">VER EQUIPO ↗</span></div>`).join("")
+ :'<div class="alert-item ok">No hay alertas activas para esta sede.</div>';
+
+ $("estadoAlertas").textContent=alertas.length?`${alertas.length} ACTIVA(S)`:"SIN ALERTAS";
+ $("estadoAlertas").className=`status ${alertas.some(a=>a.sev==="crit")?"offline":alertas.length?"pending":"online"}`;
+}
+
+/* FICHA MODAL */
+
+function crearDatoFicha(etiqueta,valor){
+ return `<div class="ficha-dato"><div class="ficha-etiqueta">${escapar(etiqueta)}</div><div class="ficha-valor">${valorFicha(valor)}</div></div>`;
+}
+
+function crearElementoSuministro(s){
+ const p=porcentajeValido(s.porcentaje);
+ const ocup=s.tipo_porcentaje==="ocupacion";
+ const detalle=`Nivel: ${formatoNumero(s.nivel)} · Capacidad: ${formatoNumero(s.capacidad_maxima)}`;
+
+ if(p===null){
+  return `<div class="supply-item"><div class="supply-item-top"><span class="supply-name">${escapar(s.nombre||"Suministro")}</span><span class="supply-percent">Sin dato</span></div><div class="supply-meta">${escapar(detalle)}</div></div>`;
+ }
+
+ return `<div class="supply-item">
+  <div class="supply-item-top">
+   <span class="supply-name">${escapar(s.nombre||"Suministro")}</span>
+   <span class="supply-percent">${Math.round(p*10)/10}%</span>
+  </div>
+  <div class="progress"><div class="progress-bar ${clasePorcentaje(p,ocup)}" style="width:${p}%"></div></div>
+  <div class="supply-meta">${ocup?"Ocupación del recipiente":"Proporción calculada"} · ${escapar(detalle)}</div>
+ </div>`;
+}
+
+function crearTarjetaToner(s){
+ const p=porcentajeValido(s.porcentaje);
+ const nombre=identificarColorToner(s)||s.nombre||"Tóner detectado";
+ const porcentaje=p===null?"Sin porcentaje":`${Math.round(p*10)/10}%`;
+ const detalle=`Nivel: ${formatoNumero(s.nivel)} · Capacidad: ${formatoNumero(s.capacidad_maxima)}`;
+
+ return `<article class="toner-card">
+  <div class="toner-card-top"><span class="toner-nombre">${escapar(nombre)}</span><span class="toner-porcentaje">${escapar(porcentaje)}</span></div>
+  ${p===null?'<div class="supply-meta">El equipo no informó un porcentaje válido.</div>':`<div class="progress"><div class="progress-bar ${clasePorcentaje(p)}" style="width:${p}%"></div></div>`}
+  <div class="supply-meta">${escapar(detalle)}</div>
+  <div class="supply-meta">${escapar(s.nombre||"")}</div>
+ </article>`;
+}
+
+function abrirFichaEquipo(id){
+ const equipo=ultimosResultados.find(e=>String(e.impresora?.id)===String(id));
+
+ if(!equipo){
+  $("errorGeneral").textContent="No se encontró la información del equipo seleccionado. Actualiza el dashboard e inténtalo nuevamente.";
+  $("errorGeneral").style.display="block";
+  return;
+ }
+
+ const i=equipo.impresora||{};
+ const cont=equipo.contadores||{};
+ const suministros=equipo.suministros||{};
+ const estado=clasificarResultado(cont);
+ const tipo=clasificarTipoImpresora(equipo);
+ const lista=Array.isArray(suministros.suministros)?suministros.suministros:[];
+ const toners=lista.filter(s=>clasificarRegistroSuministro(s)==="TONER");
+ const auxiliares=lista.filter(s=>clasificarRegistroSuministro(s)!=="TONER");
+
+ $("modalTitulo").textContent=i.nombre||"Ficha del equipo";
+ $("modalSubtitulo").textContent=`${i.marca||"Marca no indicada"} ${i.modelo||""} · ${i.ip||"IP no indicada"}`;
+
+ const datosGenerales=[
+  crearDatoFicha("Sede",i.sede),
+  crearDatoFicha("Ubicación",i.ubicacion),
+  crearDatoFicha("Nombre",i.nombre),
+  crearDatoFicha("Marca",i.marca),
+  crearDatoFicha("Modelo",i.modelo),
+  crearDatoFicha("Dirección IP",i.ip),
+  crearDatoFicha("Número de serie",i.numero_serie||i.serie||i.serial_number),
+  crearDatoFicha("Dirección MAC",i.mac||i.direccion_mac||i.mac_address),
+  `<div class="ficha-dato"><div class="ficha-etiqueta">Estado de comunicación</div><div class="ficha-valor">${estadoVisual(estado)}</div></div>`,
+  crearDatoFicha("Clasificación",tipo)
+ ].join("");
+
+ let html=`
+  <section class="modal-seccion">
+   <h3>1. Información general del equipo</h3>
+   <div class="ficha-grid">${datosGenerales}</div>
+  </section>
+  <section class="modal-seccion">
+   <h3>2. Estado de comunicación</h3>
+   <div class="modal-aviso"><strong>${escapar(estado)}</strong><br>${estado==="ONLINE"?"El equipo respondió correctamente a la consulta SNMP.":escapar(cont.error||"No se recibió una respuesta válida del equipo en la última consulta.")}</div>
+  </section>
+  <section class="modal-seccion">
+   <h3>3. Contadores SNMP recibidos</h3>
+   <div class="ficha-grid">
+    ${obtenerListaContadores(cont).map(contador=>crearDatoFicha(contador.etiqueta,`${formatoNumero(contador.valor)} ${contador.unidad||""}`)).join("")||crearDatoFicha("Contadores","El backend no devolvió contadores.")}
+    ${crearDatoFicha("Método",cont.metodo||"No informado")}
+    ${crearDatoFicha("Contadores detectados",cont.cantidad_contadores_detectados??obtenerListaContadores(cont).length)}
+   </div>
+  </section>
+  <section class="modal-seccion">
+   <h3>4. Tóner y cartuchos</h3>
+   <div class="modal-aviso" style="margin-bottom:12px">Tipo de impresora identificado: <strong>${escapar(tipo)}</strong></div>`;
+
+ if(toners.length)html+=`<div class="modal-toner-grid">${toners.map(crearTarjetaToner).join("")}</div>`;
+ else html+='<div class="modal-aviso">No se identificaron cartuchos de tóner en la información SNMP disponible.</div>';
+
+ html+=`</section><section class="modal-seccion"><h3>5. Otros suministros y componentes</h3>`;
+
+ if(auxiliares.length)html+=`<div class="modal-suministros">${auxiliares.map(crearElementoSuministro).join("")}</div>`;
+ else html+='<div class="modal-aviso">No se identificaron otros suministros o componentes en la lectura SNMP disponible.</div>';
+
+ html+=`</section>
+  <section class="modal-seccion">
+   <h3>6. Información de la consulta</h3>
+   <div class="ficha-grid">
+    ${crearDatoFicha("Última actualización",ultimaFecha)}
+    ${crearDatoFicha("Suministros detectados",lista.length)}
+    ${crearDatoFicha("Marca",i.marca)}
+   </div>
+  </section>`;
+
+ $("modalCuerpo").innerHTML=html;
+ $("modalEquipo").classList.add("abierto");
+ $("modalEquipo").setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+ $("btnCerrarModal").focus();
+}
+
+function cerrarFichaEquipo(){
+ $("modalEquipo").classList.remove("abierto");
+ $("modalEquipo").setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+}
+
+/* ACTUALIZACIÓN PRINCIPAL */
+
+async function actualizarDashboard(){
+ if(actualizando)return;
+
+ actualizando=true;
+ const boton=$("btnActualizar");
+ const err=$("errorGeneral");
+
+ boton.disabled=true;
+ boton.textContent="Consultando...";
+ err.style.display="none";
+
+ try{
+  const r=await fetch("/api/impresoras",{cache:"no-store"});
+  if(!r.ok)throw new Error(`Error al consultar inventario: HTTP ${r.status}`);
+
+  const impresoras=await r.json();
+  if(!Array.isArray(impresoras))throw new Error("La API no devolvió una lista válida de impresoras.");
+
+  $("totalImpresoras").textContent=impresoras.length.toLocaleString("es-PE");
+
+  if(!impresoras.length){
+   ultimosResultados=[];
+   poblarFiltros();
+   renderizar();
+   $("contenedorInventario").innerHTML='<div class="empty">Registra impresoras para comenzar el monitoreo.</div>';
+   $("ultimaActualizacion").textContent=`Última actualización: ${new Date().toLocaleString("es-PE")}`;
+   return;
+  }
+
+  const fecha=new Date().toLocaleString("es-PE");
+  const resultados=await Promise.all(impresoras.map(async i=>{
+   const [c,s]=await Promise.all([consultarContadores(i),consultarSuministros(i)]);
+   return {impresora:i,contadores:c,suministros:s};
+  }));
+
+  ultimosResultados=resultados;
+  // Los endpoints de contadores guardan la muestra SNMP del momento;
+  // cargar el resumen después para incluir esas lecturas en este refresco.
+  await cargarResumenImpresionesHoy();
+  ultimaFecha=fecha;
+  poblarFiltros();
+  renderizar();
+  $("ultimaActualizacion").textContent=`Última actualización: ${fecha}`;
+
+ }catch(e){
+  err.textContent=e.message;
+  err.style.display="block";
+  $("ultimaActualizacion").textContent="Error en la última consulta";
+ }finally{
+  actualizando=false;
+  boton.disabled=false;
+  boton.textContent="↻ Actualizar ahora";
+  proximaActualizacion=Date.now()+INTERVALO_ACTUALIZACION;
+ }
+}
+
+/* LIMPIAR Y EXPORTAR */
+
+function limpiarFiltros(){
+ $("fBuscar").value="";
+ $("fSede").value="";
+ $("fMarca").value="";
+ $("fEstado").value="";
+ renderizar();
+}
+
+function exportarCSV(){
+ const equipos=ultimosResultados.filter(pasaFiltro);
+ const columnasContador=obtenerColumnasContadores(equipos);
+ const filas=[[
+  "Nombre","Sede","Marca","Modelo","IP",
+  ...columnasContador.map(c=>c.etiqueta),
+  "Tóner Black","Tóner Cyan","Tóner Magenta","Tóner Yellow",
+  "Estado","Tipo de impresión"
+ ]];
+
+ for(const e of equipos){
+  const i=e.impresora||{};
+  const valoresContador=columnasContador.map(col=>{
+   const contador=buscarContadorPorClave(e.contadores||{},col.clave);
+   return contador?contador.valor:"";
+  });
+  const lista=Array.isArray(e.suministros?.suministros)?e.suministros.suministros:[];
+  const toner=obtenerSuministrosToner(lista);
+
+  const valorToner=color=>{
+   const s=toner[color];
+   if(!s)return "";
+   const p=porcentajeValido(s.porcentaje);
+   return p===null?"Sin dato":`${p}%`;
+  };
+
+  filas.push([
+   i.nombre,i.sede,i.marca,i.modelo,i.ip,
+   ...valoresContador,
+   valorToner("Black"),valorToner("Cyan"),valorToner("Magenta"),valorToner("Yellow"),
+   clasificarResultado(e.contadores),clasificarTipoImpresora(e)
+  ]);
+ }
+
+ const csv="\uFEFF"+filas.map(f=>f.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=`printer-monitor-${new Date().toISOString().slice(0,10)}.csv`;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ URL.revokeObjectURL(url);
+}
+
+/* TEMPORIZADOR */
+
+function actualizarCuentaRegresiva(){
+ const el=$("cuentaRegresiva");
+ if(!autoActualizar){el.textContent="Auto desactivado";return;}
+ if(actualizando){el.textContent="Consultando SNMP...";return;}
+
+ const faltan=Math.max(0,proximaActualizacion-Date.now());
+ const seg=Math.ceil(faltan/1000);
+ el.textContent=`Próxima consulta en ${Math.floor(seg/60)}:${String(seg%60).padStart(2,"0")}`;
+}
+
+/* EVENTOS */
+
+function configurarEventos(){
+ ["fBuscar","fSede","fMarca","fEstado"].forEach(id=>
+  $(id).addEventListener(id==="fBuscar"?"input":"change",renderizar)
+ );
+
+ $("selectorSede").addEventListener("change",()=>{
+  pestañaClasificacion=$("selectorSede").value?"sede":"todo";
+  actualizarPestanasClasificacion();
+  actualizarClasificacion();
+  actualizarResumen();
+  renderizarAlertasPorSede();
+ });
+
+ $("tabsClasificacion").addEventListener("click",e=>{
+  const boton=e.target.closest("button[data-tipo]");
+  if(!boton||boton.disabled)return;
+  seleccionarPestanaClasificacion(boton.dataset.tipo);
+ });
+
+ $("btnLimpiar").addEventListener("click",limpiarFiltros);
+ $("btnCSV").addEventListener("click",exportarCSV);
+
+ $("chkAuto").addEventListener("change",e=>{
+  autoActualizar=e.target.checked;
+  if(autoActualizar)proximaActualizacion=Date.now()+INTERVALO_ACTUALIZACION;
+  actualizarCuentaRegresiva();
+ });
+
+ $("contenedorInventario").addEventListener("click",e=>{
+  const boton=e.target.closest("[data-ficha]");
+  if(boton)abrirFichaEquipo(boton.dataset.ficha);
+ });
+
+ $("listaAlertas").addEventListener("click",e=>{
+  const alerta=e.target.closest(".alert-item[data-id]");
+  if(alerta)abrirFichaEquipo(alerta.dataset.id);
+ });
+
+ $("listaAlertas").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const alerta=e.target.closest(".alert-item[data-id]");
+  if(!alerta)return;
+  e.preventDefault();
+  abrirFichaEquipo(alerta.dataset.id);
+ });
+
+ $("btnCerrarModal").addEventListener("click",cerrarFichaEquipo);
+ $("btnCerrarModalFooter").addEventListener("click",cerrarFichaEquipo);
+
+ $("modalEquipo").addEventListener("click",e=>{
+  if(e.target===$("modalEquipo"))cerrarFichaEquipo();
+ });
+
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("modalEquipo").classList.contains("abierto"))cerrarFichaEquipo();
+ });
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+ configurarEventos();
+ actualizarPestanasClasificacion();
+ actualizarDashboard();
+
+ window.setInterval(()=>{
+  if(autoActualizar&&!actualizando&&Date.now()>=proximaActualizacion){
+   actualizarDashboard();
+  }
+ },1000);
+
+ window.setInterval(actualizarCuentaRegresiva,1000);
+});
+</script>
+
+</body>
+</html>
