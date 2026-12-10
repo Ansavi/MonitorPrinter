@@ -3,335 +3,403 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Printer Monitor | Gestiona de impresoras</title>
+<title>Printer Monitor | Gestión de impresoras</title>
 <style>
-:root {
-    --azul: #123b66;
-    --azul-oscuro: #0b2745;
-    --azul-medio: #1b5a96;
-    --azul-claro: #eaf2fb;
-    --fondo: #eef2f7;
-    --blanco: #ffffff;
-    --texto: #1c2a3a;
-    --gris: #55657a;
-    --borde: #d3dce8;
-    --verde: #11703f;
-    --rojo: #b3261e;
-    --naranja: #8a5a00;
+/* ==========================================================
+   PALETA: cambiar solo aquí. Es la misma del dashboard.
+   ========================================================== */
+:root{
+ --azul-900:#102a43;
+ --azul-800:#173f5f;
+ --azul-700:#1d5b8f;
+ --azul-100:#e3eefb;
+ --azul-50:#f1f7fd;
+ --fondo:#f3f6fa;
+ --blanco:#ffffff;
+ --texto:#243447;
+ --gris:#64748b;
+ --borde:#e2e8f0;
+ --verde:#168653;
+ --verde-fondo:#e4f6ed;
+ --rojo:#d14343;
+ --rojo-fondo:#fdeaea;
+ --naranja:#c27a12;
+ --naranja-fondo:#fff3d9;
 }
-* { box-sizing: border-box; }
-html { font-size: 17px; }
-body {
-    margin: 0;
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 1rem;
-    line-height: 1.5;
-    background: var(--fondo);
-    color: var(--texto);
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;line-height:1.5;background:var(--fondo);color:var(--texto)}
+
+/* ---------- Estructura general (igual que el dashboard) ---------- */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--azul-900);color:#fff;padding:25px 16px;flex-shrink:0}
+.brand{padding:0 12px 28px;border-bottom:1px solid rgba(255,255,255,.15)}
+.brand h2{margin:0;font-size:25px;font-weight:800}
+.brand p{margin:7px 0 0;font-size:14px;color:#b9cde0}
+.menu{margin-top:25px}
+.menu a{display:block;color:#d6e3ef;text-decoration:none;padding:13px 14px;border-radius:7px;margin-bottom:6px;font-size:17px}
+.menu a:hover,.menu a.active{background:var(--azul-700);color:#fff}
+.menu a.active{font-weight:600}
+.sidebar-footer{margin:35px 12px 0;color:#a9bfd2;font-size:13px;line-height:1.6}
+.main{flex:1;min-width:0;padding:28px 32px}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.topbar h1{margin:0;font-size:32px;font-weight:800;color:var(--azul-900);line-height:1.2}
+.subtitle{margin-top:6px;color:var(--gris);font-size:16px}
+
+/* ---------- Resumen ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--blanco);border:1px solid var(--borde);border-top:4px solid var(--azul-700);border-radius:10px;padding:16px 18px;box-shadow:0 2px 7px rgba(15,40,70,.035)}
+.kpi.ok{border-top-color:var(--verde)}
+.kpi.bad{border-top-color:var(--rojo)}
+.kpi-label{color:var(--gris);font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.kpi-value{margin-top:6px;font-size:34px;font-weight:800;color:var(--azul-900);line-height:1.1}
+
+/* ---------- Paneles ---------- */
+.panel{background:var(--blanco);border:1px solid var(--borde);border-radius:10px;box-shadow:0 2px 7px rgba(15,40,70,.035);margin-bottom:22px;overflow:hidden}
+.panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--borde);flex-wrap:wrap}
+.panel-header h2{margin:0;font-size:21px;font-weight:800;color:var(--azul-900)}
+.panel-header p{margin:4px 0 0;font-size:14px;color:var(--gris)}
+.panel-body{padding:22px}
+
+/* ---------- Mensajes ---------- */
+.message{display:none;padding:13px 16px;border-radius:8px;margin-bottom:18px;font-size:15px;font-weight:600}
+.message.success{display:block;background:var(--verde-fondo);color:#135d33;border-left:5px solid var(--verde)}
+.message.error{display:block;background:var(--rojo-fondo);color:#8f1f18;border-left:5px solid var(--rojo)}
+.message.info{display:block;background:var(--azul-100);color:var(--azul-800);border-left:5px solid var(--azul-700)}
+
+/* ---------- Botones ---------- */
+button{border:0;border-radius:7px;padding:11px 18px;background:var(--azul-700);color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+button:hover:not(:disabled){background:var(--azul-800)}
+button:disabled{opacity:.6;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1d5b8f66;outline-offset:2px}
+.btn-sec{background:#e3eaf3;color:#243649}
+.btn-sec:hover:not(:disabled){background:#d3deeb}
+.btn-edit{background:var(--azul-100);color:var(--azul-700);padding:7px 13px;font-size:13px}
+.btn-edit:hover:not(:disabled){background:#cfe2f7}
+.btn-delete{background:var(--rojo-fondo);color:var(--rojo);padding:7px 13px;font-size:13px}
+.btn-delete:hover:not(:disabled){background:#f8c7c2}
+
+/* ---------- Filtros ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 22px;border-bottom:1px solid var(--borde);background:var(--azul-50)}
+.toolbar input,.toolbar select{padding:10px 12px;border:1.5px solid var(--borde);border-radius:8px;font-size:15px;background:#fff;color:var(--texto);font-family:inherit}
+.toolbar input[type=search]{flex:1 1 280px;min-width:220px}
+.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--azul-700);box-shadow:0 0 0 3px #1d5b8f22}
+.counter{margin-left:auto;color:var(--azul-700);font-size:14px;font-weight:700;background:var(--azul-100);padding:7px 13px;border-radius:20px;white-space:nowrap}
+
+/* ---------- Tablas ---------- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1180px}
+th{background:#e9eff7;color:var(--azul-900);text-align:left;padding:12px 13px;font-size:12px;font-weight:800;letter-spacing:.4px;white-space:nowrap;border-bottom:2px solid var(--borde);position:sticky;top:0}
+td{padding:12px 13px;border-bottom:1px solid #edf1f6;font-size:14.5px;vertical-align:middle}
+tbody tr:nth-child(even) td{background:#f9fbfe}
+tbody tr:hover td{background:var(--azul-50)}
+td.nombre strong{color:var(--azul-900);font-weight:700}
+td.mono,.mono{font-family:Consolas,"Courier New",monospace;font-size:13.5px;white-space:nowrap}
+td.muted{color:var(--gris)}
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status-online{background:var(--verde-fondo);color:var(--verde)}
+.status-offline{background:var(--rojo-fondo);color:var(--rojo)}
+.status-pendiente{background:var(--naranja-fondo);color:#99600b}
+.row-actions{display:flex;gap:7px}
+.empty{text-align:center;color:var(--gris);padding:34px;font-size:15px}
+
+/* ---------- Pestañas ---------- */
+.tabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--borde);background:var(--azul-50);flex-wrap:wrap}
+.tab{background:transparent;color:var(--gris);border-radius:8px 8px 0 0;padding:13px 20px;font-size:15px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab:hover:not(:disabled){background:var(--azul-100);color:var(--azul-800)}
+.tab[aria-selected="true"]{color:var(--azul-700);border-bottom-color:var(--azul-700);background:#fff}
+.tab-panel{display:none}
+.tab-panel.activo{display:block}
+
+/* ---------- Formulario ---------- */
+.edit-banner{display:none;margin-bottom:18px;padding:11px 15px;border-radius:8px;background:var(--naranja-fondo);border-left:5px solid var(--naranja);color:#7a4d06;font-weight:600;font-size:15px}
+.form-group{margin-bottom:22px}
+.form-group:last-of-type{margin-bottom:0}
+.form-group h3{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--azul-700);display:flex;align-items:center;gap:10px}
+.form-group h3::after{content:"";flex:1;height:1px;background:var(--borde)}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:700;color:var(--azul-900)}
+.field input,.field select{width:100%;padding:11px 13px;border:1.5px solid var(--borde);border-radius:8px;font-size:15px;background:#fff;color:var(--texto);font-family:inherit;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--azul-700);box-shadow:0 0 0 3px #1d5b8f22}
+.field small{color:var(--gris);font-size:12.5px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+
+/* ---------- Escáner ---------- */
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px;padding:0;list-style:none}
+.pasos li{display:flex;gap:10px;align-items:flex-start;background:var(--azul-50);border:1px solid var(--borde);border-radius:9px;padding:11px 13px;font-size:13.5px;color:var(--gris)}
+.pasos b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--azul-700);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.pasos strong{display:block;color:var(--azul-900);font-size:14px}
+.scanner-grid{display:grid;grid-template-columns:minmax(200px,260px) minmax(200px,260px) minmax(200px,260px);gap:16px;align-items:end}
+.scanner-grid .field input{font-family:Consolas,monospace;font-size:15px;font-weight:600}
+.scan-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.summary-item{background:var(--azul-50);border:1px solid var(--borde);border-radius:9px;padding:13px 16px}
+.summary-item strong{display:block;color:var(--azul-900);font-size:28px;font-weight:800;line-height:1.1}
+.summary-item span{color:var(--gris);font-size:13px;font-weight:600}
+.scan-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.selection-info{color:var(--azul-700);font-size:14px;font-weight:700;margin-left:auto}
+.scan-box{border:1px solid var(--borde);border-radius:9px;overflow:hidden}
+.scan-table{min-width:1250px}
+.scan-table input[type="text"]{width:100%;min-width:150px;padding:8px 10px;border:1.5px solid var(--borde);border-radius:7px;font-size:14px;font-family:inherit}
+.scan-table input[type="text"]:focus{outline:none;border-color:var(--azul-700);box-shadow:0 0 0 3px #1d5b8f22}
+.scan-table input[type="checkbox"]{width:19px;height:19px;cursor:pointer;accent-color:var(--azul-700)}
+.badge{display:inline-block;padding:4px 10px;border-radius:14px;font-weight:800;font-size:12px;white-space:nowrap}
+.registered{color:#8f1f18;background:var(--rojo-fondo)}
+.available{color:#137347;background:var(--verde-fondo)}
+.no-response{color:#7a4d06;background:#ffe9a8}
+.scan-table tr.registered-row td{background:#fff5f4 !important}
+.scan-table tr.no-response-row td{background:#fffaea !important}
+.hint{color:var(--gris);font-size:13.5px;margin:12px 0 0;line-height:1.6}
+
+/* ---------- Adaptación a pantallas pequeñas ---------- */
+@media(max-width:1100px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scanner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scan-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-header {
-    background: linear-gradient(100deg, var(--azul-oscuro) 0%, var(--azul) 100%);
-    color: white;
-    padding: 24px 36px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    box-shadow: 0 4px 16px #0b27452e;
+@media(max-width:850px){
+ .layout{flex-direction:column}
+ .sidebar{width:auto;padding:14px 16px}
+ .brand{padding:0 0 12px}
+ .menu{display:flex;gap:8px;margin-top:12px}
+ .menu a{margin:0;padding:10px 14px;font-size:15px}
+ .sidebar-footer{display:none}
+ .main{padding:20px 14px}
+ .pasos{grid-template-columns:1fr}
 }
-header h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: .04em; }
-header p { margin: 4px 0 0; color: #d5e2f1; font-size: 1rem; }
-header a {
-    color: white;
-    text-decoration: none;
-    background: #ffffff26;
-    border: 1px solid #ffffff40;
-    padding: 12px 20px;
-    border-radius: 9px;
-    font-size: 1rem;
-    font-weight: 700;
-    transition: background .15s;
+@media(max-width:560px){
+ .form-grid,.scanner-grid{grid-template-columns:1fr}
+ .topbar h1{font-size:26px}
+ .counter{margin-left:0}
 }
-header a:hover { background: #ffffff40; }
-.container { max-width: 1680px; margin: 34px auto; padding: 0 28px; }
-.page-title { margin-bottom: 26px; }
-.page-title h2 { margin: 0 0 6px; color: var(--azul-oscuro); font-size: 2.1rem; font-weight: 800; line-height: 1.2; }
-.page-title p { margin: 0; color: var(--gris); font-size: 1.05rem; }
-.panel {
-    background: white;
-    border: 1px solid var(--borde);
-    border-radius: 14px;
-    padding: 28px;
-    margin-bottom: 26px;
-    box-shadow: 0 4px 16px #142b4512;
-}
-.panel h3 {
-    margin: 0 0 20px; padding-left: 14px;
-    border-left: 6px solid var(--azul-medio);
-    color: var(--azul-oscuro); font-size: 1.55rem; font-weight: 800; line-height: 1.2;
-}
-.form-grid { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 20px; }
-.field { display: flex; flex-direction: column; gap: 8px; }
-.field label { font-size: .95rem; font-weight: 700; color: var(--azul-oscuro); }
-.field input, .field select {
-    width: 100%; padding: 13px 14px; border: 1.5px solid var(--borde);
-    border-radius: 9px; font-size: 1rem; outline: none; background: white; color: var(--texto);
-    transition: border-color .15s, box-shadow .15s;
-}
-.field input:focus, .field select:focus {
-    border-color: var(--azul-medio); box-shadow: 0 0 0 4px #1b5a9622;
-}
-.field small { color: var(--gris); font-size: .85rem; }
-.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-button {
-    border: none; border-radius: 9px; padding: 13px 22px;
-    cursor: pointer; font-size: 1rem; font-weight: 700;
-    transition: background .15s, transform .05s;
-}
-button:active:not(:disabled) { transform: translateY(1px); }
-button:focus-visible, a:focus-visible { outline: 3px solid #1b5a96; outline-offset: 2px; }
-button:disabled { opacity: .6; cursor: not-allowed; }
-.btn-primary { background: var(--azul); color: white; }
-.btn-primary:hover:not(:disabled) { background: var(--azul-medio); }
-.btn-secondary { background: #e3eaf3; color: #243649; }
-.btn-secondary:hover:not(:disabled) { background: #d3deeb; }
-.btn-edit { background: #e3eefb; color: var(--azul); padding: 9px 14px; font-size: .92rem; }
-.btn-edit:hover { background: #cfe2f7; }
-.btn-delete { background: #fcdedb; color: var(--rojo); padding: 9px 14px; font-size: .92rem; }
-.btn-delete:hover { background: #f8c7c2; }
-.toolbar {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
-}
-.toolbar input {
-    width: min(100%, 560px); padding: 13px 15px;
-    border: 1.5px solid var(--borde); border-radius: 9px; font-size: 1rem;
-}
-.toolbar input:focus { outline: none; border-color: var(--azul-medio); box-shadow: 0 0 0 4px #1b5a9622; }
-.counter { color: var(--azul); font-size: 1rem; font-weight: 700; background: var(--azul-claro); padding: 8px 14px; border-radius: 20px; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--borde); border-radius: 10px; }
-table { width: 100%; border-collapse: collapse; min-width: 1450px; }
-th {
-    background: #e4ecf6; color: var(--azul-oscuro); text-align: left;
-    padding: 15px 14px; font-size: .9rem; font-weight: 800;
-    letter-spacing: .03em; white-space: nowrap; border-bottom: 2px solid var(--borde);
-}
-td { padding: 15px 14px; border-bottom: 1px solid #e6ebf1; font-size: 1rem; white-space: nowrap; }
-tbody tr:nth-child(even) td { background: #f8fafd; }
-tbody tr:hover td { background: #edf4fc; }
-.status {
-    display: inline-block; padding: 6px 13px; border-radius: 20px;
-    font-size: .85rem; font-weight: 800;
-}
-.status-pendiente { background: #fff0c2; color: var(--naranja); }
-.status-online { background: #d6f2e2; color: var(--verde); }
-.status-offline { background: #fcdcda; color: var(--rojo); }
-.row-actions { display: flex; gap: 8px; }
-.message {
-    display: none; padding: 15px 18px; border-radius: 10px;
-    margin-bottom: 18px; font-size: 1rem; font-weight: 600;
-}
-.message.success { display: block; background: #dff3e7; color: #135d33; border-left: 6px solid var(--verde); }
-.message.error { display: block; background: #fcdedb; color: #8f1f18; border-left: 6px solid var(--rojo); }
-.message.info { display: block; background: #e3eefb; color: var(--azul); border-left: 6px solid var(--azul-medio); }
-.empty { text-align: center; color: var(--gris); padding: 36px; font-size: 1.05rem; }
-.scanner-description { color: var(--gris); font-size: 1rem; margin: -6px 0 22px; line-height: 1.6; max-width: 80ch; }
-.scanner-grid { display: grid; grid-template-columns: repeat(2, minmax(200px, 300px)); gap: 20px; }
-.scanner-mode { max-width: 300px; margin-bottom: 20px; }
-.scanner-mode select { font-weight: 700; }
-.scanner-grid .field input { font-family: Consolas, monospace; font-size: 1.1rem; font-weight: 600; }
-.scan-summary { display: flex; flex-wrap: wrap; gap: 14px; margin: 22px 0; }
-.summary-item {
-    background: var(--azul-claro); border: 1px solid var(--borde);
-    border-radius: 11px; padding: 16px 22px; min-width: 170px;
-}
-.summary-item strong { display: block; color: var(--azul); font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
-.summary-item span { color: var(--gris); font-size: .95rem; font-weight: 600; }
-.scan-table { min-width: 1400px; }
-.scan-table input[type="text"] {
-    width: 190px; padding: 10px 11px; border: 1.5px solid var(--borde);
-    border-radius: 7px; font-size: .95rem;
-}
-.scan-table input[type="text"]:focus { outline: none; border-color: var(--azul-medio); box-shadow: 0 0 0 3px #1b5a9622; }
-.scan-table input[type="checkbox"] { width: 21px; height: 21px; cursor: pointer; accent-color: var(--azul); }
-.scan-table .registered { color: #ffffff; background: var(--rojo); padding: 5px 9px; border-radius: 14px; font-weight: 800; font-size: .82rem; }
-.scan-table .available { color: #ffffff; background: var(--verde); padding: 5px 9px; border-radius: 14px; font-weight: 800; font-size: .82rem; }
-.scan-table .no-response { color: #5c4300; background: #ffdf75; padding: 5px 9px; border-radius: 14px; font-weight: 800; font-size: .82rem; }
-.scan-table tr.registered-row td { background: #fff0ef !important; }
-.scan-table tr.no-response-row td { background: #fff8df !important; }
-.scan-actions {
-    display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 18px 0;
-}
-.selection-info { color: var(--azul); font-size: 1rem; font-weight: 700; }
-@media(max-width: 850px) { .form-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); } }
-@media(max-width: 550px) {
-    html { font-size: 16px; }
-    .form-grid, .scanner-grid { grid-template-columns: 1fr; }
-    .container { padding: 0 12px; }
-    .panel { padding: 18px; }
-    header { padding: 18px; }
-}
-@media(prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media(prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
 </head>
 <body>
-<header>
-    <div>
-        <h1>PRINTER MONITORIO</h1>
-        <p>Sistema centralizado de monitoreo de impresoras</p>
-    </div>
-    <a href="/">â†© Volver al Dashboard</a>
+<div class="layout">
+
+<aside class="sidebar">
+ <div class="brand">
+  <h2>Printer Monitor</h2>
+  <p>Monitoreo centralizado de impresoras</p>
+ </div>
+ <nav class="menu">
+  <a href="/">▦ Dashboard</a>
+  <a href="/impresoras" class="active">▤ Impresoras</a>
+ </nav>
+ <div class="sidebar-footer">Sistema de monitoreo institucional<br>Versión 1.0.0</div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+ <div>
+  <h1>Gestión de impresoras</h1>
+  <div class="subtitle">Inventario institucional: consulta, registro y administración de equipos.</div>
+ </div>
 </header>
 
-<main class="container">
-    <div class="page-title">
-        <h2>GestiÃ³n de impresoras</h2>
-        <p>Registro, administraciÃ³n y consulta del inventario institucional.</p>
+<div id="message" class="message" role="status"></div>
+
+<!-- 1. RESUMEN -->
+<section class="kpis" aria-label="Resumen del inventario">
+ <div class="kpi"><div class="kpi-label">Registradas</div><div class="kpi-value" id="kpiTotal">0</div></div>
+ <div class="kpi ok"><div class="kpi-label">En línea</div><div class="kpi-value" id="kpiOnline">0</div></div>
+ <div class="kpi bad"><div class="kpi-label">Sin respuesta</div><div class="kpi-value" id="kpiOffline">0</div></div>
+ <div class="kpi"><div class="kpi-label">Sedes</div><div class="kpi-value" id="kpiSedes">0</div></div>
+</section>
+
+<!-- 2. INVENTARIO -->
+<section class="panel" id="panelInventario">
+ <div class="panel-header">
+  <div>
+   <h2>Inventario de impresoras</h2>
+   <p>Marca, modelo, dirección IP, número de serie y dirección MAC de cada equipo.</p>
+  </div>
+  <button type="button" id="btnNueva">＋ Agregar impresora</button>
+ </div>
+
+ <div class="toolbar">
+  <input type="search" id="searchInput" placeholder="Buscar por nombre, IP, serie, MAC, marca, modelo o sede..." aria-label="Buscar impresoras">
+  <select id="filterSede" aria-label="Filtrar por sede"><option value="">Todas las sedes</option></select>
+  <select id="filterMarca" aria-label="Filtrar por marca"><option value="">Todas las marcas</option></select>
+  <select id="filterEstado" aria-label="Filtrar por estado">
+   <option value="">Todos los estados</option>
+   <option value="ONLINE">En línea</option>
+   <option value="OFFLINE">Sin respuesta</option>
+   <option value="PENDIENTE">Pendiente</option>
+  </select>
+  <button type="button" class="btn-sec" id="btnLimpiarFiltros">Limpiar</button>
+  <span class="counter" id="printerCount">0 impresoras registradas</span>
+ </div>
+
+ <div class="table-wrap">
+  <table>
+   <thead><tr>
+    <th>NOMBRE</th><th>MARCA</th><th>MODELO</th><th>DIRECCIÓN IP</th>
+    <th>N.º DE SERIE</th><th>DIRECCIÓN MAC</th><th>SEDE</th>
+    <th>UBICACIÓN</th><th>ESTADO</th><th>ACCIONES</th>
+   </tr></thead>
+   <tbody id="printerTable">
+    <tr><td colspan="10" class="empty">Cargando inventario...</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- 3. AGREGAR / EDITAR -->
+<section class="panel" id="panelAgregar">
+ <div class="panel-header">
+  <div>
+   <h2>Agregar impresoras</h2>
+   <p>Registra un equipo manualmente o detéctalos en la red mediante SNMP.</p>
+  </div>
+ </div>
+
+ <div class="tabs" role="tablist" aria-label="Modo de registro">
+  <button type="button" class="tab" id="tabManual" role="tab" aria-selected="true" aria-controls="panelManual">Registro manual</button>
+  <button type="button" class="tab" id="tabScanner" role="tab" aria-selected="false" aria-controls="panelScanner">Escáner de red</button>
+ </div>
+
+ <!-- Registro manual -->
+ <div class="tab-panel activo panel-body" id="panelManual" role="tabpanel" aria-labelledby="tabManual">
+  <div class="edit-banner" id="editBanner"></div>
+  <h2 id="formTitle" style="margin:0 0 18px;font-size:19px;color:var(--azul-900)">Registrar nueva impresora</h2>
+  <form id="printerForm">
+   <div class="form-group">
+    <h3>Identificación del equipo</h3>
+    <div class="form-grid">
+     <div class="field">
+      <label for="nombre">Nombre de impresora *</label>
+      <input id="nombre" required maxlength="100" placeholder="Ej. Impresora Administración">
+     </div>
+     <div class="field">
+      <label for="marca">Marca *</label>
+      <select id="marca" required>
+       <option value="">Seleccionar marca</option>
+       <option>Ricoh</option><option>Kyocera</option><option>HP</option>
+       <option>Canon</option><option>Brother</option><option>Xerox</option>
+       <option>Lexmark</option><option>Otras</option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="modelo">Modelo *</label>
+      <input id="modelo" required maxlength="100" placeholder="Ej. IM C400">
+     </div>
     </div>
+   </div>
 
-    <div id="message" class="message"></div>
+   <div class="form-group">
+    <h3>Datos de red</h3>
+    <div class="form-grid">
+     <div class="field">
+      <label for="ip">Dirección IP *</label>
+      <input id="ip" required placeholder="Ej. 10.65.170.220" class="mono">
+     </div>
+     <div class="field">
+      <label for="numero_serie">Número de serie</label>
+      <input id="numero_serie" maxlength="100" placeholder="Número de serie del equipo">
+      <small>Opcional; puede obtenerse mediante SNMP.</small>
+     </div>
+     <div class="field">
+      <label for="mac">Dirección MAC</label>
+      <input id="mac" maxlength="50" placeholder="Ej. 58:38:79:7E:C2:D2" class="mono">
+      <small>Opcional; puede obtenerse mediante SNMP.</small>
+     </div>
+    </div>
+   </div>
 
-    <section class="panel">
-        <h3>EscÃ¡ner de red</h3>
-        <p class="scanner-description">
-            Detecta impresoras mediante SNMP dentro de un rango de direcciones IP.
-            Los equipos encontrados no se registran automÃ¡ticamente: debes
-            seleccionarlos y completar su sede y ubicaciÃ³n.
-        </p>
+   <div class="form-group">
+    <h3>Ubicación</h3>
+    <div class="form-grid">
+     <div class="field">
+      <label for="sede">Sede *</label>
+      <input id="sede" required maxlength="100" placeholder="Ej. Independencia" list="listaSedes" autocomplete="off">
+     </div>
+     <div class="field" style="grid-column:span 2">
+      <label for="ubicacion">Ubicación *</label>
+      <input id="ubicacion" required maxlength="150" placeholder="Ej. Piso 1 - Oficina de Informática">
+     </div>
+    </div>
+   </div>
 
-        <div class="field scanner-mode">
-            <label for="scanMode">Tipo de bÃºsqueda</label>
-            <select id="scanMode">
-                <option value="single" selected>Buscar una sola IP</option>
-                <option value="range">Buscar por rango de IP</option>
-            </select>
-        </div>
+   <div class="actions">
+    <button type="submit" id="saveButton">Guardar impresora</button>
+    <button type="button" class="btn-sec" id="cancelButton" style="display:none">Cancelar edición</button>
+   </div>
+  </form>
+ </div>
 
-        <div class="scanner-grid">
-            <div class="field">
-                <label for="ipInicial" id="ipInicialLabel">DirecciÃ³n IP inicial</label>
-                <input id="ipInicial" type="text" value="10.65.170.200" placeholder="10.65.170.1">
-            </div>
-            <div class="field" id="ipFinalField">
-                <label for="ipFinal">DirecciÃ³n IP final</label>
-                <input id="ipFinal" type="text" value="10.65.170.230" placeholder="10.65.170.254">
-            </div>
-        </div>
+ <!-- Escáner de red -->
+ <div class="tab-panel panel-body" id="panelScanner" role="tabpanel" aria-labelledby="tabScanner">
+  <ol class="pasos">
+   <li><b>1</b><div><strong>Define la búsqueda</strong>Una IP o un rango de direcciones.</div></li>
+   <li><b>2</b><div><strong>Revisa los resultados</strong>Los equipos no se registran solos.</div></li>
+   <li><b>3</b><div><strong>Completa y registra</strong>Indica modelo, sede y ubicación.</div></li>
+  </ol>
 
-        <div class="actions">
-            <button type="button" class="btn-primary" id="scanButton">Iniciar escaneo</button>
-            <button type="button" class="btn-secondary" id="clearScanButton">Limpiar resultados</button>
-        </div>
+  <div class="scanner-grid">
+   <div class="field">
+    <label for="scanMode">Tipo de búsqueda</label>
+    <select id="scanMode">
+     <option value="single" selected>Buscar una sola IP</option>
+     <option value="range">Buscar por rango de IP</option>
+    </select>
+   </div>
+   <div class="field">
+    <label for="ipInicial" id="ipInicialLabel">Dirección IP inicial</label>
+    <input id="ipInicial" type="text" value="10.65.170.200" placeholder="10.65.170.1">
+   </div>
+   <div class="field" id="ipFinalField">
+    <label for="ipFinal">Dirección IP final</label>
+    <input id="ipFinal" type="text" value="10.65.170.230" placeholder="10.65.170.254">
+   </div>
+  </div>
 
-        <div id="scanProgress" class="message info" style="display:none; margin-top:16px;">
-            Escaneando...
-        </div>
+  <div class="actions">
+   <button type="button" id="scanButton">Iniciar escaneo</button>
+   <button type="button" class="btn-sec" id="clearScanButton">Limpiar resultados</button>
+  </div>
 
-        <div id="scanResults" style="display:none; margin-top:20px;">
-            <div class="scan-summary">
-                <div class="summary-item"><strong id="totalConsultadas">0</strong><span>IP consultadas</span></div>
-                <div class="summary-item"><strong id="totalDetectadas">0</strong><span>Impresoras detectadas</span></div>
-                <div class="summary-item"><strong id="totalOtros">0</strong><span>Otros dispositivos SNMP</span></div>
-                <div class="summary-item"><strong id="totalSinRespuesta">0</strong><span>Sin respuesta</span></div>
-            </div>
+  <div id="scanProgress" class="message info" style="display:none;margin-top:16px">Escaneando...</div>
 
-            <div class="scan-actions">
-                <button type="button" class="btn-secondary" id="selectAllButton">Seleccionar disponibles</button>
-                <button type="button" class="btn-secondary" id="deselectAllButton">Deseleccionar todas</button>
-                <button type="button" class="btn-primary" id="registerSelectedButton">Registrar seleccionadas</button>
-                <span class="selection-info" id="selectionInfo">0 impresoras seleccionadas</span>
-            </div>
+  <div id="scanResults" style="display:none;margin-top:6px">
+   <div class="scan-summary">
+    <div class="summary-item"><strong id="totalConsultadas">0</strong><span>IP consultadas</span></div>
+    <div class="summary-item"><strong id="totalDetectadas">0</strong><span>Impresoras detectadas</span></div>
+    <div class="summary-item"><strong id="totalOtros">0</strong><span>Otros dispositivos SNMP</span></div>
+    <div class="summary-item"><strong id="totalSinRespuesta">0</strong><span>Sin respuesta</span></div>
+   </div>
 
-            <div class="table-wrap">
-                <table class="scan-table">
-                    <thead><tr>
-                        <th>SELECCIONAR</th><th>DIRECCIÃ“N IP</th><th>FABRICANTE</th><th>MODELO</th>
-                        <th>NÃšMERO DE SERIE</th><th>DIRECCIÃ“N MAC</th><th>SEDE</th><th>UBICACIÃ“N</th><th>ESTADO</th>
-                    </tr></thead>
-                    <tbody id="scanTable">
-                        <tr><td colspan="9" class="empty">Sin resultados de escaneo.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <p class="scanner-description" style="margin-top:15px;">
-                Puedes editar el modelo, la sede y la ubicaciÃ³n directamente
-                en cada resultado antes de registrar las impresoras.
-            </p>
-        </div>
-    </section>
+   <div class="scan-actions">
+    <button type="button" class="btn-sec" id="selectAllButton">Seleccionar disponibles</button>
+    <button type="button" class="btn-sec" id="deselectAllButton">Deseleccionar todas</button>
+    <button type="button" id="registerSelectedButton">Registrar seleccionadas</button>
+    <span class="selection-info" id="selectionInfo">0 impresoras seleccionadas</span>
+   </div>
 
-    <section class="panel">
-        <h3 id="formTitle">Registrar nueva impresora</h3>
-        <form id="printerForm">
-            <div class="form-grid">
-                <div class="field">
-                    <label for="nombre">Nombre de impresora *</label>
-                    <input id="nombre" required maxlength="100" placeholder="Ej. Impresora AdministraciÃ³n">
-                </div>
-                <div class="field">
-                    <label for="ip">DirecciÃ³n IP *</label>
-                    <input id="ip" required placeholder="Ej. 10.65.170.220">
-                </div>
-                <div class="field">
-                    <label for="marca">Marca *</label>
-                    <select id="marca" required>
-                        <option value="">Seleccionar marca</option>
-                        <option>Ricoh</option><option>Kyocera</option><option>HP</option>
-                        <option>Canon</option><option>Brother</option><option>Xerox</option>
-                        <option>Lexmark</option><option>Otras</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="modelo">Modelo *</label>
-                    <input id="modelo" required maxlength="100" placeholder="Ej. IM C400">
-                </div>
-                <div class="field">
-                    <label for="numero_serie">NÃºmero de serie</label>
-                    <input id="numero_serie" maxlength="100" placeholder="NÃºmero de serie del equipo">
-                    <small>Dato opcional; puede obtenerse mediante SNMP.</small>
-                </div>
-                <div class="field">
-                    <label for="mac">DirecciÃ³n MAC</label>
-                    <input id="mac" maxlength="50" placeholder="Ej. 58:38:79:7E:C2:D2">
-                    <small>Dato opcional; puede obtenerse mediante SNMP.</small>
-                </div>
-                <div class="field">
-                    <label for="sede">Sede *</label>
-                    <input id="sede" required maxlength="100" placeholder="Ej. Independencia">
-                </div>
-                <div class="field">
-                    <label for="ubicacion">UbicaciÃ³n *</label>
-                    <input id="ubicacion" required maxlength="150" placeholder="Ej. Piso 1 - Oficina de InformÃ¡tica">
-                </div>
-            </div>
-            <div class="actions">
-                <button type="submit" class="btn-primary" id="saveButton">Guardar impresora</button>
-                <button type="button" class="btn-secondary" id="cancelButton" style="display:none">Cancelar ediciÃ³n</button>
-            </div>
-        </form>
-    </section>
+   <div class="scan-box table-wrap">
+    <table class="scan-table">
+     <thead><tr>
+      <th>SELECCIONAR</th><th>DIRECCIÓN IP</th><th>FABRICANTE</th><th>MODELO</th>
+      <th>N.º DE SERIE</th><th>DIRECCIÓN MAC</th><th>SEDE</th><th>UBICACIÓN</th><th>ESTADO</th>
+     </tr></thead>
+     <tbody id="scanTable">
+      <tr><td colspan="9" class="empty">Sin resultados de escaneo.</td></tr>
+     </tbody>
+    </table>
+   </div>
+   <p class="hint">Puedes editar el modelo, la sede y la ubicación directamente en cada resultado antes de registrar las impresoras.</p>
+  </div>
+ </div>
+</section>
 
-    <section class="panel">
-        <h3>Inventario de impresoras</h3>
-        <div class="toolbar">
-            <input type="search" id="searchInput" placeholder="Buscar por nombre, IP, serie, MAC, marca, modelo o sede...">
-            <span class="counter" id="printerCount">0 impresoras registradas</span>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead><tr>
-                    <th>NOMBRE</th><th>MARCA</th><th>MODELO</th><th>DIRECCIÃ“N IP</th>
-                    <th>NÃšMERO DE SERIE</th><th>DIRECCIÃ“N MAC</th><th>SEDE</th>
-                    <th>UBICACIÃ“N</th><th>ESTADO</th><th>ACCIONES</th>
-                </tr></thead>
-                <tbody id="printerTable">
-                    <tr><td colspan="10" class="empty">Cargando inventario...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+<datalist id="listaSedes"></datalist>
+
 </main>
+</div>
 
 <script>
 "use strict";
@@ -352,6 +420,9 @@ const scanButton = document.getElementById("scanButton");
 const scanTable = document.getElementById("scanTable");
 const scanResultsContainer = document.getElementById("scanResults");
 const scanProgress = document.getElementById("scanProgress");
+const filterSede = document.getElementById("filterSede");
+const filterMarca = document.getElementById("filterMarca");
+const filterEstado = document.getElementById("filterEstado");
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -386,14 +457,32 @@ async function apiRequest(url, options = {}) {
     if (!response.ok) {
         const detail = data.detail;
         const errorText = Array.isArray(detail)
-            ? detail.map(item => item.msg || "Error de validaciÃ³n").join("; ")
-            : detail || "No se pudo completar la operaciÃ³n";
+            ? detail.map(item => item.msg || "Error de validación").join("; ")
+            : detail || "No se pudo completar la operación";
         throw new Error(errorText);
     }
     return data;
 }
 
-/* INVENTARIO */
+/* ---------- PESTAÑAS ---------- */
+function setTab(name) {
+    const manual = name === "manual";
+    document.getElementById("tabManual").setAttribute("aria-selected", String(manual));
+    document.getElementById("tabScanner").setAttribute("aria-selected", String(!manual));
+    document.getElementById("panelManual").classList.toggle("activo", manual);
+    document.getElementById("panelScanner").classList.toggle("activo", !manual);
+}
+document.getElementById("tabManual").addEventListener("click", () => setTab("manual"));
+document.getElementById("tabScanner").addEventListener("click", () => setTab("scanner"));
+
+document.getElementById("btnNueva").addEventListener("click", () => {
+    resetForm();
+    setTab("manual");
+    document.getElementById("panelAgregar").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("nombre").focus({ preventScroll: true });
+});
+
+/* ---------- INVENTARIO ---------- */
 async function loadPrinters() {
     try {
         const data = await apiRequest(API_URL, { method: "GET" });
@@ -401,6 +490,7 @@ async function loadPrinters() {
             throw new Error("La respuesta del inventario no tiene el formato esperado.");
         }
         printers = data;
+        refreshFilterOptions();
         renderPrinters();
         return true;
     } catch (error) {
@@ -413,41 +503,89 @@ async function loadPrinters() {
     }
 }
 
+function normalizedStatus(printer) {
+    return String(printer.estado || "PENDIENTE").toUpperCase();
+}
+
+function uniqueSorted(values) {
+    return [...new Set(values.map(v => String(v || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "es"));
+}
+
+function fillSelect(select, values, placeholder) {
+    const current = select.value;
+    select.innerHTML = `<option value="">${escapeHTML(placeholder)}</option>` +
+        values.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
+    if (values.includes(current)) select.value = current;
+}
+
+function refreshFilterOptions() {
+    const sedes = uniqueSorted(printers.map(p => p.sede));
+    fillSelect(filterSede, sedes, "Todas las sedes");
+    fillSelect(filterMarca, uniqueSorted(printers.map(p => p.marca)), "Todas las marcas");
+    document.getElementById("listaSedes").innerHTML =
+        sedes.map(s => `<option value="${escapeHTML(s)}"></option>`).join("");
+}
+
+function updateKpis() {
+    const online = printers.filter(p => normalizedStatus(p) === "ONLINE").length;
+    const offline = printers.filter(p => normalizedStatus(p) === "OFFLINE").length;
+    document.getElementById("kpiTotal").textContent = printers.length;
+    document.getElementById("kpiOnline").textContent = online;
+    document.getElementById("kpiOffline").textContent = offline;
+    document.getElementById("kpiSedes").textContent =
+        uniqueSorted(printers.map(p => p.sede)).length;
+}
+
 function renderPrinters() {
+    updateKpis();
+
     const search = searchInput.value.trim().toLowerCase();
+    const sede = filterSede.value;
+    const marca = filterMarca.value;
+    const estado = filterEstado.value;
+
     const filtered = printers.filter(printer => {
         const content = [
             printer.nombre, printer.ip, printer.marca, printer.modelo,
             printer.numero_serie, printer.mac, printer.sede, printer.ubicacion
         ].join(" ").toLowerCase();
-        return content.includes(search);
+
+        return content.includes(search)
+            && (!sede || String(printer.sede || "").trim() === sede)
+            && (!marca || String(printer.marca || "").trim() === marca)
+            && (!estado || normalizedStatus(printer) === estado);
     });
 
     document.getElementById("printerCount").textContent =
-        `${printers.length} impresora(s) registrada(s)`;
+        filtered.length === printers.length
+            ? `${printers.length} impresora(s) registrada(s)`
+            : `Mostrando ${filtered.length} de ${printers.length}`;
 
     if (filtered.length === 0) {
         table.innerHTML = `<tr><td colspan="10" class="empty">No se encontraron impresoras.</td></tr>`;
         return;
     }
 
+    const labels = { ONLINE: "EN LÍNEA", OFFLINE: "SIN RESPUESTA", PENDIENTE: "PENDIENTE" };
+
     table.innerHTML = filtered.map(printer => {
-        const status = String(printer.estado || "PENDIENTE").toUpperCase();
+        const status = normalizedStatus(printer);
         let statusClass = "status-pendiente";
         if (status === "ONLINE") statusClass = "status-online";
         if (status === "OFFLINE") statusClass = "status-offline";
 
         return `
             <tr>
-                <td><strong>${escapeHTML(printer.nombre)}</strong></td>
+                <td class="nombre"><strong>${escapeHTML(printer.nombre)}</strong></td>
                 <td>${escapeHTML(printer.marca)}</td>
                 <td>${escapeHTML(printer.modelo)}</td>
-                <td>${escapeHTML(printer.ip)}</td>
-                <td>${escapeHTML(printer.numero_serie || "â€”")}</td>
-                <td>${escapeHTML(printer.mac || "â€”")}</td>
+                <td class="mono">${escapeHTML(printer.ip)}</td>
+                <td class="mono muted">${escapeHTML(printer.numero_serie || "—")}</td>
+                <td class="mono muted">${escapeHTML(printer.mac || "—")}</td>
                 <td>${escapeHTML(printer.sede)}</td>
                 <td>${escapeHTML(printer.ubicacion)}</td>
-                <td><span class="status ${statusClass}">${escapeHTML(status)}</span></td>
+                <td><span class="status ${statusClass}">${escapeHTML(labels[status] || status)}</span></td>
                 <td><div class="row-actions">
                     <button class="btn-edit" data-action="edit" data-id="${Number(printer.id)}">Editar</button>
                     <button class="btn-delete" data-action="delete" data-id="${Number(printer.id)}">Eliminar</button>
@@ -456,6 +594,17 @@ function renderPrinters() {
     }).join("");
 }
 
+searchInput.addEventListener("input", renderPrinters);
+[filterSede, filterMarca, filterEstado].forEach(el => el.addEventListener("change", renderPrinters));
+document.getElementById("btnLimpiarFiltros").addEventListener("click", () => {
+    searchInput.value = "";
+    filterSede.value = "";
+    filterMarca.value = "";
+    filterEstado.value = "";
+    renderPrinters();
+});
+
+/* ---------- FORMULARIO ---------- */
 function getFormData() {
     return {
         nombre: document.getElementById("nombre").value.trim(),
@@ -514,14 +663,18 @@ table.addEventListener("click", async event => {
         document.getElementById("sede").value = printer.sede || "";
         document.getElementById("ubicacion").value = printer.ubicacion || "";
         document.getElementById("formTitle").textContent = "Editar impresora";
+        const banner = document.getElementById("editBanner");
+        banner.textContent = `Estás editando: ${printer.nombre} (${printer.ip}). Los cambios se aplican al guardar.`;
+        banner.style.display = "block";
         saveButton.textContent = "Actualizar impresora";
         document.getElementById("cancelButton").style.display = "inline-block";
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTab("manual");
+        document.getElementById("panelAgregar").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     if (action === "delete") {
         const confirmed = confirm(
-            `Â¿EstÃ¡s seguro de eliminar la impresora "${printer.nombre}" (${printer.ip})?`
+            `¿Estás seguro de eliminar la impresora "${printer.nombre}" (${printer.ip})?`
         );
         if (!confirmed) return;
 
@@ -531,7 +684,7 @@ table.addEventListener("click", async event => {
             const refreshed = await loadPrinters();
             renderScanResults();
             showMessage(refreshed ? "Impresora eliminada correctamente." :
-                "La impresora se eliminÃ³, pero no se pudo actualizar la vista.", refreshed ? "success" : "error");
+                "La impresora se eliminó, pero no se pudo actualizar la vista.", refreshed ? "success" : "error");
         } catch (error) {
             showMessage(error.message, "error");
         }
@@ -542,13 +695,13 @@ function resetForm() {
     form.reset();
     editingId = null;
     document.getElementById("formTitle").textContent = "Registrar nueva impresora";
+    document.getElementById("editBanner").style.display = "none";
     saveButton.textContent = "Guardar impresora";
     document.getElementById("cancelButton").style.display = "none";
 }
 document.getElementById("cancelButton").addEventListener("click", resetForm);
-searchInput.addEventListener("input", renderPrinters);
 
-/* ESCÃNER SNMP */
+/* ---------- ESCÁNER SNMP ---------- */
 function isRegistered(ip) {
     return printers.some(printer => String(printer.ip).trim() === String(ip).trim());
 }
@@ -568,7 +721,7 @@ function updateScanMode() {
     const singleIp = mode === "single";
     document.getElementById("ipFinalField").style.display = singleIp ? "none" : "flex";
     document.getElementById("ipInicialLabel").textContent =
-        singleIp ? "DirecciÃ³n IP" : "DirecciÃ³n IP inicial";
+        singleIp ? "Dirección IP" : "Dirección IP inicial";
 }
 
 async function runScan() {
@@ -578,7 +731,7 @@ async function runScan() {
 
     if (!ipInicial || !ipFinal) {
         showMessage(mode === "single"
-            ? "Debes ingresar la direcciÃ³n IP que deseas consultar."
+            ? "Debes ingresar la dirección IP que deseas consultar."
             : "Debes ingresar la IP inicial y la IP final.", "error");
         return;
     }
@@ -627,24 +780,28 @@ function renderScanResults() {
         const disabled = registered || noResponse;
         const rowClass = registered ? "registered-row" : (noResponse ? "no-response-row" : "");
         const brand = normalizeBrand(item.fabricante);
-        const model = item.modelo || "";
+        const draft = item._draft || {};
+        const model = draft.modelo ?? (item.modelo || "");
         const status = registered
-            ? '<span class="registered">REGISTRADA</span>'
+            ? '<span class="badge registered">REGISTRADA</span>'
             : (noResponse
-                ? '<span class="no-response">SIN RESPUESTA</span>'
-                : '<span class="available">ENCONTRADA</span>');
+                ? '<span class="badge no-response">SIN RESPUESTA</span>'
+                : '<span class="badge available">ENCONTRADA</span>');
         return `
             <tr data-index="${index}" class="${rowClass}">
                 <td><input type="checkbox" class="scan-checkbox" ${disabled ? "disabled" : ""}
+                    ${draft.selected && !disabled ? "checked" : ""}
                     aria-label="Seleccionar impresora ${escapeHTML(item.ip)}"></td>
-                <td>${escapeHTML(item.ip)}</td>
+                <td class="mono">${escapeHTML(item.ip)}</td>
                 <td>${escapeHTML(brand)}</td>
                 <td><input type="text" class="scan-model" maxlength="100"
                     value="${escapeHTML(model)}" placeholder="Completar modelo" ${disabled ? "disabled" : ""}></td>
-                <td>${escapeHTML(item.numero_serie || "â€”")}</td>
-                <td>${escapeHTML(item.mac || "â€”")}</td>
-                <td><input type="text" class="scan-sede" maxlength="100" placeholder="Ej. Independencia" ${disabled ? "disabled" : ""}></td>
-                <td><input type="text" class="scan-ubicacion" maxlength="150" placeholder="Ej. Piso 1 - Oficina" ${disabled ? "disabled" : ""}></td>
+                <td class="mono muted">${escapeHTML(item.numero_serie || "—")}</td>
+                <td class="mono muted">${escapeHTML(item.mac || "—")}</td>
+                <td><input type="text" class="scan-sede" maxlength="100" list="listaSedes" placeholder="Ej. Independencia"
+                    value="${escapeHTML(draft.sede || "")}" ${disabled ? "disabled" : ""}></td>
+                <td><input type="text" class="scan-ubicacion" maxlength="150" placeholder="Ej. Piso 1 - Oficina"
+                    value="${escapeHTML(draft.ubicacion || "")}" ${disabled ? "disabled" : ""}></td>
                 <td>${status}</td>
             </tr>`;
     }).join("");
@@ -658,9 +815,24 @@ function getSelectedRows() {
     });
 }
 function updateSelectionInfo() {
+    // Conserva en memoria lo seleccionado para no perderlo si la tabla se redibuja.
+    scanTable.querySelectorAll("tr[data-index]").forEach(row => {
+        const checkbox = row.querySelector(".scan-checkbox");
+        const item = scannerResults[Number(row.dataset.index)];
+        if (checkbox && item) (item._draft ??= {}).selected = checkbox.checked;
+    });
     document.getElementById("selectionInfo").textContent =
         `${getSelectedRows().length} impresora(s) seleccionada(s)`;
 }
+scanTable.addEventListener("input", event => {
+    const row = event.target.closest("tr[data-index]");
+    const item = row && scannerResults[Number(row.dataset.index)];
+    if (!item) return;
+    const draft = (item._draft ??= {});
+    if (event.target.classList.contains("scan-model")) draft.modelo = event.target.value;
+    if (event.target.classList.contains("scan-sede")) draft.sede = event.target.value;
+    if (event.target.classList.contains("scan-ubicacion")) draft.ubicacion = event.target.value;
+});
 scanTable.addEventListener("change", event => {
     if (event.target.classList.contains("scan-checkbox")) updateSelectionInfo();
 });
@@ -681,7 +853,7 @@ async function registerSelected() {
     }
 
     const confirmed = confirm(
-        `Se intentarÃ¡ registrar ${selectedRows.length} impresora(s) seleccionada(s). Â¿Deseas continuar?`
+        `Se intentará registrar ${selectedRows.length} impresora(s) seleccionada(s). ¿Deseas continuar?`
     );
     if (!confirmed) return;
 
@@ -708,7 +880,7 @@ async function registerSelected() {
             const ubicacion = row.querySelector(".scan-ubicacion").value.trim();
 
             if (!model || !sede || !ubicacion) {
-                errors.push(`${item.ip}: falta completar modelo, sede o ubicaciÃ³n.`);
+                errors.push(`${item.ip}: falta completar modelo, sede o ubicación.`);
                 continue;
             }
 
@@ -759,7 +931,7 @@ document.getElementById("clearScanButton").addEventListener("click", () => {
 });
 document.getElementById("registerSelectedButton").addEventListener("click", registerSelected);
 
-/* CARGA INICIAL */
+/* ---------- CARGA INICIAL ---------- */
 loadPrinters();
 </script>
 </body>
