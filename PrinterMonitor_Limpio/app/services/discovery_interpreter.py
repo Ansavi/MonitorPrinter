@@ -971,6 +971,53 @@ def interpretar_bandejas(connection, printer_id, objetos):
     }
 
 
+def _debe_guardar_historial_suministro(
+    connection,
+    printer_id,
+    indice_dispositivo,
+    indice_suministro,
+    nivel,
+    porcentaje,
+    fecha,
+):
+    """
+    Guarda historial solo si el nivel cambio o paso al menos 1 hora desde la
+    ultima muestra guardada. Evita crecimiento innecesario con lecturas
+    frecuentes (el toner cambia lentamente).
+    """
+    from datetime import timedelta
+
+    ultimo = connection.execute(
+        """
+        SELECT level, percentage, recorded_at
+        FROM printer_supplies_history
+        WHERE printer_id = ?
+          AND device_index = ?
+          AND supply_index = ?
+        ORDER BY recorded_at DESC
+        LIMIT 1
+        """,
+        (printer_id, indice_dispositivo, indice_suministro),
+    ).fetchone()
+
+    if not ultimo:
+        return True
+    if ultimo["recorded_at"] == fecha:
+        return False
+    if ultimo["level"] != nivel or ultimo["percentage"] != porcentaje:
+        return True
+
+    try:
+        transcurrido = (
+            datetime.fromisoformat(fecha)
+            - datetime.fromisoformat(ultimo["recorded_at"])
+        )
+    except (TypeError, ValueError):
+        return True
+
+    return transcurrido >= timedelta(hours=1)
+
+
 def interpretar_consumibles(
     connection,
     printer_id,
@@ -1067,23 +1114,15 @@ def interpretar_consumibles(
             ),
         )
 
-        existe_historial = connection.execute(
-            """
-            SELECT 1
-            FROM printer_supplies_history
-            WHERE printer_id = ?
-              AND device_index = ?
-              AND supply_index = ?
-              AND recorded_at = ?
-            LIMIT 1
-            """,
-            (
-                printer_id,
-                indice_dispositivo,
-                indice_suministro,
-                fecha,
-            ),
-        ).fetchone()
+        existe_historial = not _debe_guardar_historial_suministro(
+            connection,
+            printer_id,
+            indice_dispositivo,
+            indice_suministro,
+            nivel,
+            porcentaje,
+            fecha,
+        )
 
         if not existe_historial:
             connection.execute(
@@ -1134,6 +1173,25 @@ def interpretar_consumibles(
     return {
         "detectados": guardados,
         "incompletos": incompletos,
+    }
+
+
+def interpretar_suministros_directo(printer_id, objetos):
+    """
+    Interpreta solo la tabla de consumibles a partir de una lectura ligera
+    (sin guardar objetos crudos de descubrimiento).
+    """
+    with get_connection() as connection:
+        resumen = interpretar_consumibles(
+            connection, printer_id, objetos, ahora()
+        )
+        connection.commit()
+
+    return {
+        "exito": resumen["detectados"] > 0,
+        "printer_id": printer_id,
+        "consumibles_interpretados": resumen["detectados"],
+        "consumibles_incompletos": resumen["incompletos"],
     }
 
 

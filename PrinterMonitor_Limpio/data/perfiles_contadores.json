@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "descripcion": "Perfiles de contadores. Un equipo usa el primer perfil cuyo OID 'detectar' responda con un numero y cumpla 'requisitos', sin importar la marca. Para una marca nueva se agrega un perfil; no se programa. Los cambios se toman sin reiniciar el sistema.",
+  "perfiles": [
+    {
+      "nombre": "Kyocera TASKalfa monocromo",
+      "validado_con": "TASKalfa 7003i (10.65.170.107 y 10.65.170.95): copias, impresiones y total coinciden con el contador del panel, 04-12-2026",
+      "detectar": "1.3.6.1.4.1.1347.43.10.1.1.12.1.1",
+      "requisitos": { "colorantes_max": 1 },
+      "contador_general": "1.3.6.1.4.1.1347.43.10.1.1.12.1.1",
+      "produccion": {
+        "impresiones_bn": ["1.3.6.1.4.1.1347.42.3.1.1.1.1.1"],
+        "copias_bn": ["1.3.6.1.4.1.1347.42.3.1.1.1.1.2"]
+      }
+    }
+  ]
+}

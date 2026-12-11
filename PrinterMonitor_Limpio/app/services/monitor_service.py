@@ -10,12 +10,19 @@ from app.services.snmp_service import (
     OID_SYS_DESCR,
     consultar_contadores,
 )
-from app.services.discovery_service import descubrir_impresora
+from app.services.discovery_service import (
+    descubrir_impresora,
+    registrar_contadores_produccion,
+    registrar_suministros,
+)
+from app.services.perfiles_service import registrar_perfiles_impresoras
 
 
 INTERVALO_COMPROBACION = 60
 INTERVALO_DESCUBRIMIENTO_HORAS = 6
 INTERVALO_CONTADORES = 300  # 5 minutos
+INTERVALO_PRODUCCION = 900  # 15 minutos: copias/impresiones B/N y color
+INTERVALO_SUMINISTROS = 600  # 10 minutos: toner y suministros
 
 MAX_CONCURRENTES = 20
 SNMP_TIMEOUT_MONITOR = 3
@@ -313,6 +320,116 @@ async def registrar_contadores_impresoras():
     )
 
 
+async def registrar_produccion_impresoras():
+    """
+    Muestrea los contadores de producción (B/N y color) en segundo plano.
+    Antes solo se guardaban al abrir el dashboard, lo que dejaba huecos
+    en el cálculo diario. Los equipos sin OID de producción validado se
+    omiten solos (la función devuelve un motivo y no guarda nada).
+    """
+    with closing(get_connection()) as connection:
+        ids = [
+            fila["id"] for fila in connection.execute(
+                "SELECT id FROM printers WHERE estado = 'ONLINE'"
+            ).fetchall()
+        ]
+
+    semaforo = asyncio.Semaphore(MAX_CONCURRENTES)
+
+    async def muestrear(printer_id):
+        async with semaforo:
+            try:
+                return await registrar_contadores_produccion(printer_id)
+            except asyncio.CancelledError:
+                raise
+            except Exception as error:
+                print(f"[PRODUCCION] Error en impresora {printer_id}: {error}")
+                return None
+
+    await asyncio.gather(*[muestrear(i) for i in ids])
+    print(f"[PRODUCCION] Muestreo finalizado ({len(ids)} impresoras ONLINE).")
+
+
+async def registrar_suministros_impresoras():
+    """
+    Lee toner y suministros (tabla estandar, cualquier marca) de las
+    impresoras ONLINE y los guarda en la BD. El dashboard solo lee la BD.
+    """
+    with closing(get_connection()) as connection:
+        ids = [
+            fila["id"] for fila in connection.execute(
+                "SELECT id FROM printers WHERE estado = 'ONLINE'"
+            ).fetchall()
+        ]
+
+    semaforo = asyncio.Semaphore(MAX_CONCURRENTES)
+    resultados = []
+
+    async def leer(printer_id):
+        async with semaforo:
+            try:
+                resultados.append(await registrar_suministros(printer_id))
+            except asyncio.CancelledError:
+                raise
+            except Exception as error:
+                print(f"[SUMINISTROS] Error en impresora {printer_id}: {error}")
+
+    await asyncio.gather(*[leer(i) for i in ids])
+
+    con_datos = sum(1 for r in resultados if r and r.get("exito"))
+    print(
+        f"[SUMINISTROS] Lectura finalizada: {con_datos} de "
+        f"{len(ids)} impresoras ONLINE con datos."
+    )
+
+
+def calcular_esperas_corte(ahora_pe):
+    """
+    Devuelve (segundos hasta el cierre, medianoche, momento de apertura).
+    El cierre es 15 s antes de la medianoche y la apertura 2 s despues.
+    """
+    from datetime import timedelta
+
+    medianoche = (ahora_pe + timedelta(days=1)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    cierre = medianoche - timedelta(seconds=15)
+    apertura = medianoche + timedelta(seconds=2)
+    return max(0.0, (cierre - ahora_pe).total_seconds()), medianoche, apertura
+
+
+async def lectura_de_corte(etiqueta):
+    """Lee contadores y produccion de todos los equipos (cierre o apertura del dia)."""
+    tareas = [registrar_contadores_impresoras(), registrar_produccion_impresoras()]
+    if "registrar_perfiles_impresoras" in globals():
+        tareas.append(registrar_perfiles_impresoras())
+
+    resultados = await asyncio.gather(*tareas, return_exceptions=True)
+    errores = [r for r in resultados if isinstance(r, Exception)]
+    print(f"[CORTE] Lectura de {etiqueta} finalizada ({len(errores)} error(es)).")
+
+
+async def tarea_corte_medianoche():
+    """
+    Corte diario de contadores: 00:00:01 a 24:00:00 (hora de Peru).
+    Lee todos los equipos 15 s antes y 2 s despues de la medianoche, para que
+    el consumo de cada dia quede separado con precision.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    zona = timezone(timedelta(hours=-5))
+
+    while True:
+        espera, medianoche, apertura = calcular_esperas_corte(datetime.now(zona))
+        await asyncio.sleep(espera)
+        await lectura_de_corte("cierre del día")
+
+        restante = (apertura - datetime.now(zona)).total_seconds()
+        if restante > 0:
+            await asyncio.sleep(restante)
+        await lectura_de_corte("apertura del día")
+
+
 async def descubrir_impresoras_vencidas():
     with closing(get_connection()) as connection:
         impresoras = connection.execute(
@@ -387,6 +504,8 @@ async def ejecutar_monitoreo():
     )
 
     siguiente_lectura_contadores = 0
+    siguiente_lectura_produccion = 0
+    siguiente_lectura_suministros = 0
 
     while True:
         try:
@@ -398,10 +517,27 @@ async def ejecutar_monitoreo():
 
             if ahora >= siguiente_lectura_contadores:
                 await registrar_contadores_impresoras()
+                await registrar_perfiles_impresoras()
 
                 siguiente_lectura_contadores = (
                     asyncio.get_running_loop().time()
                     + INTERVALO_CONTADORES
+                )
+
+            if ahora >= siguiente_lectura_produccion:
+                await registrar_produccion_impresoras()
+
+                siguiente_lectura_produccion = (
+                    asyncio.get_running_loop().time()
+                    + INTERVALO_PRODUCCION
+                )
+
+            if ahora >= siguiente_lectura_suministros:
+                await registrar_suministros_impresoras()
+
+                siguiente_lectura_suministros = (
+                    asyncio.get_running_loop().time()
+                    + INTERVALO_SUMINISTROS
                 )
 
         except asyncio.CancelledError:

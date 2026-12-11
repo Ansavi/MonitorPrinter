@@ -1,0 +1,12 @@
+PRUEBA DE CONTADORES 10.65.170.107  2026-12-04 08:08
+fabricante (empresa): 1347
+
+--- COPIAS en blanco y negro: se hicieron 3 pagina(s)
+  Contadores que subieron EXACTAMENTE 3 (candidatos):
+    (ninguno)
+  Otros contadores que tambien cambiaron (total, hojas, caras, etc.):
+    1.3.6.1.4.1.1347.43.5.1.1.4.1: 4725705 -> 4725718  (+13)
+
+--- IMPRESIONES en blanco y negro: se hicieron 5 pagina(s)
+  Contadores que subieron EXACTAMENTE 5 (candidatos):
+    1.3.6.1.4.1.1347.43.5.1.1.4.1: 4725718 -> 4725723  (+5)

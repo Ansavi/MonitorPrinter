@@ -6,9 +6,9 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
 from app.database import init_db
-from app.routers.printers import router as printers_router
+from app.routers.impresoras import router as impresoras_router
 from app.routers.scanner import router as scanner_router
-from app.services.monitor_service import ejecutar_monitoreo
+from app.services.monitor_service import ejecutar_monitoreo, tarea_corte_medianoche
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -31,10 +31,17 @@ async def iniciar_sistema():
     app.state.monitor_task = asyncio.create_task(
         ejecutar_monitoreo()
     )
+    app.state.corte_task = asyncio.create_task(tarea_corte_medianoche())
 
 
 @app.on_event("shutdown")
 async def detener_sistema():
+    corte = getattr(app.state, "corte_task", None)
+    if corte:
+        corte.cancel()
+        with suppress(asyncio.CancelledError):
+            await corte
+
     tarea = getattr(app.state, "monitor_task", None)
 
     if tarea:
@@ -44,7 +51,7 @@ async def detener_sistema():
             await tarea
 
 
-app.include_router(printers_router)
+app.include_router(impresoras_router)
 app.include_router(scanner_router)
 
 
@@ -56,6 +63,11 @@ def inicio():
 @app.get("/impresoras", include_in_schema=False)
 def gestion_impresoras():
     return FileResponse(PRINTERS_FILE)
+
+
+@app.get("/suministros", include_in_schema=False)
+def suministros():
+    return FileResponse(INDEX_FILE)
 
 
 @app.get("/api/estado")

@@ -60,6 +60,14 @@ RAMAS_DESCUBRIMIENTO = [
         "nombre": "IF-MIB",
         "oid": "1.3.6.1.2.1.2.2.1",
     },
+    # SONDA: contadores estándar PWG (Imaging Counter MIB, PWG 5106.3).
+    # Distingue copia/impresión y monocromo/color sin depender de la marca,
+    # pero cada fabricante decide si lo implementa. Solo se recolecta;
+    # aún no se interpreta hasta validar qué equipos responden.
+    {
+        "nombre": "PWG-Counter-MIB",
+        "oid": "1.3.6.1.4.1.2699.1",
+    },
 ]
 
 
@@ -478,6 +486,39 @@ async def registrar_contadores_produccion(printer_id):
     except Exception as error:
         finalizar_ejecucion(run_id, "FALLIDO", 0, str(error)[:4000])
         raise
+
+
+OID_TABLA_SUMINISTROS = "1.3.6.1.2.1.43.11.1.1"
+
+
+async def registrar_suministros(printer_id):
+    """
+    Lectura ligera de toner y suministros con la tabla estandar Printer-MIB
+    (prtMarkerSupplies). Es independiente de la marca del equipo.
+
+    Guarda el nivel actual y el historial de suministros, pero no guarda
+    objetos crudos de descubrimiento, para no hacer crecer la base de datos.
+    """
+    impresora = obtener_impresora(printer_id)
+
+    resultado = await snmp_walk(impresora["ip"], OID_TABLA_SUMINISTROS)
+    datos = resultado.get("datos") or []
+    if not resultado.get("exito") or not datos:
+        return {
+            "exito": False,
+            "printer_id": printer_id,
+            "motivo": resultado.get("error") or "SIN_TABLA_DE_SUMINISTROS",
+        }
+
+    objetos = [
+        {"oid": dato["oid"], "value_text": dato["valor"]}
+        for dato in datos
+    ]
+
+    from app.services.discovery_interpreter import (
+        interpretar_suministros_directo,
+    )
+    return interpretar_suministros_directo(printer_id, objetos)
 
 
 # ============================================================
