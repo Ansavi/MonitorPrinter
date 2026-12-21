@@ -1,0 +1,232 @@
+10.66.220.51  HP LaserJet MFP M634  (Analista Carabayllo)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 15810  -> —  [SIN DATO]
+   Arboles explorados: 11.2.3.9.4.2 (1000 objetos, 575 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.66.220.57  HP LaserJet MFP M634  (Informática Carabayllo)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 24415  -> —  [SIN DATO]
+   Arboles explorados: 11.2.3.9.4.2 (1000 objetos, 558 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.66.220.54  Lexmark 464249226615  (Juzgado 01)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 22753  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 15150  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.66.220.55  Lexmark 74642502267RL  (Juzgado 02)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 25446  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 21399  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.66.220.52  Kyocera TASKalfa 7003i  (Pool 2 Carbayllo)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 281507  -> —  [SIN DATO]
+   Perfil       : Kyocera monocromo (TASKalfa y ECOSYS) = 266310  -> —
+   Arboles explorados: 1347.42 (603 objetos, 521 numericos); 1347.43 (319 objetos, 267 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.66.220.53  Kyocera TASKalfa MZ7001i  (Pool Corporativo Carabayllo)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 36678  -> —  [SIN DATO]
+   Perfil       : Kyocera monocromo (TASKalfa y ECOSYS) = 34129  -> —
+   Arboles explorados: 1347.42 (531 objetos, 426 numericos); 1347.43 (271 objetos, 225 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.220  Ricoh RICOH IM C400  (Administracion)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 22299  -> —  [SIN DATO]
+   Arboles explorados: 367.3.2.1.2.19.5.1.9 (197 objetos, 197 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.219  Ricoh RICOH IM C400  (Analista Independencia)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 35271  -> —  [SIN DATO]
+   Arboles explorados: 367.3.2.1.2.19.5.1.9 (197 objetos, 197 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.209  Lexmark MX722adhe  (Coordinacion Juridiccional)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 249821  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 145643  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.250  Lexmark MX722adhe  (Coordinación Multidisciplinario)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 61808  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 41760  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.212  Lexmark 74642482264TG  (Custodia y Grabación)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 22913  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 17169  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.248  Kyocera ECOSYS MA5500ifx  (Informática Independencia)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 1358  -> —  [SIN DATO]
+   Perfil       : Kyocera monocromo (TASKalfa y ECOSYS) = 1318  -> —
+   Arboles explorados: 1347.42 (316 objetos, 247 numericos); 1347.43 (260 objetos, 218 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.207  Lexmark MX722adhe  (Juzgado 09)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 88184  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 52403  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.202  Lexmark MX722adhe  (Juzgado 10)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 24288  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 15989  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.208  Lexmark MX722adhe  (Juzgado 11)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 149934  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 104061  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.210  Lexmark MX722adhe  (Juzgado 12)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 110580  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 64576  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.211  Lexmark MX722adhe  (Juzgado 13)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 46620  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 30068  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.217  Lexmark 7464249226613  (Juzgado 14)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 52439  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 34065  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.214  Lexmark 746424922662B  (Juzgado 15)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 63558  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 46963  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.213  Lexmark 74642492265ZC  (Juzgado 16)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 82872  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 56132  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.215  Lexmark 746424922662C  (Juzgado 18)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 39918  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 27989  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.180  HP LaserJet Pro M501dn  (Juzgado Penal)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 14976  -> —  [SIN DATO]
+   Perfil       : HP LaserJet Pro M501 (solo impresión) = 14976  -> —
+   Arboles explorados: 11.2.3.9.4.2 (162 objetos, 113 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.231  Lexmark MX722adhe  (Lexmark MX722adhe)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 24476  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 17583  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (30 objetos, 30 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.107  Kyocera TASKalfa 7003i  (Multidiciplinario)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 264718  -> —  [SIN DATO]
+   Perfil       : Kyocera monocromo (TASKalfa y ECOSYS) = 252412  -> —
+   Arboles explorados: 1347.42 (603 objetos, 521 numericos); 1347.43 (317 objetos, 266 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.120  Kyocera TASKalfa 7003i  (Pool 1)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 75167  -> —  [SIN DATO]
+   Perfil       : Kyocera monocromo (TASKalfa y ECOSYS) = 71934  -> —
+   Arboles explorados: 1347.42 (603 objetos, 521 numericos); 1347.43 (319 objetos, 267 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.95  Kyocera TASKalfa 7003i  (Pool 2)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 202488  -> —  [SIN DATO]
+   Perfil       : Kyocera monocromo (TASKalfa y ECOSYS) = 192077  -> —
+   Arboles explorados: 1347.42 (603 objetos, 521 numericos); 1347.43 (319 objetos, 267 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.140  Lexmark Lexmark MS812  (Pool 3)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 353101  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 288540  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (11 objetos, 11 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.222  Kyocera TASKalfa MZ7001i  (Pool Corporativo Independencia)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 121480  -> —  [SIN DATO]
+   Perfil       : Kyocera monocromo (TASKalfa y ECOSYS) = 113067  -> —
+   Arboles explorados: 1347.42 (531 objetos, 426 numericos); 1347.43 (273 objetos, 226 numericos)
+   >> Completa panel_total para poder comparar.
+
+10.65.170.205  Lexmark MX722adhe  (Psicologia)
+   Panel        : total - | copias - | impresiones -
+   SNMP estandar: 48320  -> —  [SIN DATO]
+   Perfil       : Lexmark monocromo (MX722 y similares) = 30725  -> —
+   Arboles explorados: 641.6.4.2.1.1.4 (32 objetos, 32 numericos)
+   >> Completa panel_total para poder comparar.
+
+======================================================================
+RESUMEN
+======================================================================
+IP              MARCA          PANEL   ESTANDAR    DESV.  VEREDICTO
+10.66.220.51    HP                 -      15810        —  SIN DATO
+10.66.220.57    HP                 -      24415        —  SIN DATO
+10.66.220.54    Lexmark            -      22753        —  SIN DATO
+10.66.220.55    Lexmark            -      25446        —  SIN DATO
+10.66.220.52    Kyocera            -     281507        —  SIN DATO
+10.66.220.53    Kyocera            -      36678        —  SIN DATO
+10.65.170.220   Ricoh              -      22299        —  SIN DATO
+10.65.170.219   Ricoh              -      35271        —  SIN DATO
+10.65.170.209   Lexmark            -     249821        —  SIN DATO
+10.65.170.250   Lexmark            -      61808        —  SIN DATO
+10.65.170.212   Lexmark            -      22913        —  SIN DATO
+10.65.170.248   Kyocera            -       1358        —  SIN DATO
+10.65.170.207   Lexmark            -      88184        —  SIN DATO
+10.65.170.202   Lexmark            -      24288        —  SIN DATO
+10.65.170.208   Lexmark            -     149934        —  SIN DATO
+10.65.170.210   Lexmark            -     110580        —  SIN DATO
+10.65.170.211   Lexmark            -      46620        —  SIN DATO
+10.65.170.217   Lexmark            -      52439        —  SIN DATO
+10.65.170.214   Lexmark            -      63558        —  SIN DATO
+10.65.170.213   Lexmark            -      82872        —  SIN DATO
+10.65.170.215   Lexmark            -      39918        —  SIN DATO
+10.65.170.180   HP                 -      14976        —  SIN DATO
+10.65.170.231   Lexmark            -      24476        —  SIN DATO
+10.65.170.107   Kyocera            -     264718        —  SIN DATO
+10.65.170.120   Kyocera            -      75167        —  SIN DATO
+10.65.170.95    Kyocera            -     202488        —  SIN DATO
+10.65.170.140   Lexmark            -     353101        —  SIN DATO
+10.65.170.222   Kyocera            -     121480        —  SIN DATO
+10.65.170.205   Lexmark            -      48320        —  SIN DATO

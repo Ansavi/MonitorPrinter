@@ -1,0 +1,30 @@
+﻿ip,marca,modelo,panel_total,estandar,desv_estandar_pct,veredicto,perfil,perfil_valor,desv_perfil_pct,recomendacion,,
+10.66.220.51,HP,LaserJet MFP M634,,15810,,SIN DATO,,,,Completa panel_total para poder comparar.,,
+10.66.220.57,HP,LaserJet MFP M634,,24415,,SIN DATO,,,,Completa panel_total para poder comparar.,,
+10.66.220.54,Lexmark,4.64249E+11,,22753,,SIN DATO,Lexmark monocromo (MX722 y similares),15150,,Completa panel_total para poder comparar.,,FALSO
+10.66.220.55,Lexmark,74642502267RL,,25446,,SIN DATO,Lexmark monocromo (MX722 y similares),21399,,Completa panel_total para poder comparar.,,FALSO
+10.66.220.52,Kyocera,TASKalfa 7003i,,281507,,SIN DATO,Kyocera monocromo (TASKalfa y ECOSYS),266310,,Completa panel_total para poder comparar.,,FALSO
+10.66.220.53,Kyocera,TASKalfa MZ7001i,,36678,,SIN DATO,Kyocera monocromo (TASKalfa y ECOSYS),34129,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.220,Ricoh,RICOH IM C400,,22299,,SIN DATO,,,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.219,Ricoh,RICOH IM C400,,35271,,SIN DATO,,,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.209,Lexmark,MX722adhe,,249821,,SIN DATO,Lexmark monocromo (MX722 y similares),145643,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.250,Lexmark,MX722adhe,,61808,,SIN DATO,Lexmark monocromo (MX722 y similares),41760,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.212,Lexmark,74642482264TG,,22913,,SIN DATO,Lexmark monocromo (MX722 y similares),17169,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.248,Kyocera,ECOSYS MA5500ifx,,1358,,SIN DATO,Kyocera monocromo (TASKalfa y ECOSYS),1318,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.207,Lexmark,MX722adhe,,88184,,SIN DATO,Lexmark monocromo (MX722 y similares),52403,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.202,Lexmark,MX722adhe,,24288,,SIN DATO,Lexmark monocromo (MX722 y similares),15989,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.208,Lexmark,MX722adhe,,149934,,SIN DATO,Lexmark monocromo (MX722 y similares),104061,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.210,Lexmark,MX722adhe,,110580,,SIN DATO,Lexmark monocromo (MX722 y similares),64576,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.211,Lexmark,MX722adhe,,46620,,SIN DATO,Lexmark monocromo (MX722 y similares),30068,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.217,Lexmark,7.46425E+12,,52439,,SIN DATO,Lexmark monocromo (MX722 y similares),34065,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.214,Lexmark,746424922662B,,63558,,SIN DATO,Lexmark monocromo (MX722 y similares),46963,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.213,Lexmark,74642492265ZC,,82872,,SIN DATO,Lexmark monocromo (MX722 y similares),56132,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.215,Lexmark,746424922662C,,39918,,SIN DATO,Lexmark monocromo (MX722 y similares),27989,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.180,HP,LaserJet Pro M501dn,,14976,,SIN DATO,HP LaserJet Pro M501 (solo impresión),14976,,Completa panel_total para poder comparar.,,VERDADERO
+10.65.170.231,Lexmark,MX722adhe,,24476,,SIN DATO,Lexmark monocromo (MX722 y similares),17583,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.107,Kyocera,TASKalfa 7003i,,264718,,SIN DATO,Kyocera monocromo (TASKalfa y ECOSYS),252412,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.120,Kyocera,TASKalfa 7003i,,75167,,SIN DATO,Kyocera monocromo (TASKalfa y ECOSYS),71934,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.95,Kyocera,TASKalfa 7003i,,202488,,SIN DATO,Kyocera monocromo (TASKalfa y ECOSYS),192077,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.140,Lexmark,Lexmark MS812,,353101,,SIN DATO,Lexmark monocromo (MX722 y similares),288540,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.222,Kyocera,TASKalfa MZ7001i,,121480,,SIN DATO,Kyocera monocromo (TASKalfa y ECOSYS),113067,,Completa panel_total para poder comparar.,,FALSO
+10.65.170.205,Lexmark,MX722adhe,,48320,,SIN DATO,Lexmark monocromo (MX722 y similares),30725,,Completa panel_total para poder comparar.,,FALSO
