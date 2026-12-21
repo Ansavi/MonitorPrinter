@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "descripcion": "Perfiles de contadores. Un equipo usa el primer perfil cuyo OID 'detectar' responda con un numero y cumpla 'requisitos', sin importar la marca. Para una marca nueva se agrega un perfil; no se programa. Los cambios se toman sin reiniciar el sistema (en el siguiente ciclo del monitor).",
+  "perfiles": [
+    {
+      "nombre": "Kyocera monocromo (TASKalfa y ECOSYS)",
+      "validado_con": "Contraste contra el panel del 14-12-2026: TASKalfa 7003i (10.66.220.52 y 10.65.170.107) y ECOSYS MA5500ifx (10.65.170.248). Total, copias e impresiones coinciden con el panel (+0,0 %). El contador estandar de estos equipos da entre 3 % y 7 % de mas.",
+      "detectar": "1.3.6.1.4.1.1347.43.10.1.1.12.1.1",
+      "requisitos": {
+        "colorantes_max": 1
+      },
+      "contador_general": "1.3.6.1.4.1.1347.43.10.1.1.12.1.1",
+      "produccion": {
+        "impresiones_bn": [
+          "1.3.6.1.4.1.1347.42.3.1.1.1.1.1"
+        ],
+        "copias_bn": [
+          "1.3.6.1.4.1.1347.42.3.1.1.1.1.2"
+        ]
+      }
+    },
+    {
+      "nombre": "Lexmark monocromo (MX722 y similares)",
+      "validado_con": "Contraste contra el panel del 14-12-2026 en 12 equipos Lexmark MX722adhe y similares: el total del panel coincide con el OID 641...4.1.4 (= impresiones 4.1.9 + copias 4.1.11), en HOJAS. El contador estandar cuenta CARAS y da entre 19 % y 72 % de mas en equipos con impresion a doble cara.",
+      "detectar": "1.3.6.1.4.1.641.6.4.2.1.1.4.1.4",
+      "requisitos": {
+        "colorantes_max": 1
+      },
+      "contador_general": "1.3.6.1.4.1.641.6.4.2.1.1.4.1.4",
+      "produccion": {
+        "impresiones_bn": [
+          "1.3.6.1.4.1.641.6.4.2.1.1.4.1.9"
+        ],
+        "copias_bn": [
+          "1.3.6.1.4.1.641.6.4.2.1.1.4.1.11"
+        ]
+      }
+    },
+    {
+      "nombre": "HP LaserJet Pro M501 (solo impresión)",
+      "validado_con": "Contraste contra el panel del 14-12-2026 en 10.65.170.180 (M501dn): el contador estándar coincide con el panel (+0,0 %). Equipo monocromo que no copia: todo lo que cuenta son impresiones B/N.",
+      "detectar": "1.3.6.1.2.1.43.10.2.1.4.1.1",
+      "requisitos": {
+        "colorantes_max": 1,
+        "descripcion_contiene": [
+          "M501"
+        ]
+      },
+      "contador_general": "1.3.6.1.2.1.43.10.2.1.4.1.1",
+      "produccion": {
+        "impresiones_bn": [
+          "1.3.6.1.2.1.43.10.2.1.4.1.1"
+        ]
+      }
+    }
+  ]
+}
